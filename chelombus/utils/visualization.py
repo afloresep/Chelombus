@@ -4,12 +4,16 @@ Provides functions to create TMAPs from SMILES strings with customizable
 molecular properties and fingerprint options. Built on top of tmap2.
 """
 import argparse
-import numpy as np
-import pandas as pd
-from typing import Sequence
+from collections.abc import Sequence
 
+import pandas as pd
+from rdkit import Chem
 from tmap import TMAP
-from tmap.utils import fingerprints_from_smiles, molecular_properties, AVAILABLE_PROPERTIES
+from tmap.utils import (
+    AVAILABLE_PROPERTIES,
+    fingerprints_from_smiles,
+    molecular_properties,
+)
 
 DEFAULT_PROPERTIES = list(AVAILABLE_PROPERTIES)
 
@@ -105,7 +109,18 @@ def _build_viz(
     if fingerprint == 'morgan':
         fp_kwargs = {'n_bits': fingerprint_bits, 'radius': fingerprint_radius}
 
-    fps, valid = fingerprints_from_smiles(smiles, fp_type=fingerprint, return_valid=True, **fp_kwargs)
+    result = fingerprints_from_smiles(smiles, fp_type=fingerprint, return_valid=True, **fp_kwargs)
+    if isinstance(result, tuple):
+        fps, valid = result
+    else:
+        # Some TMAP2 builds accept return_valid through **kwargs but only
+        # return the matrix. Reconstruct the mask only if rows were dropped.
+        fps = result
+        valid = [True] * len(smiles)
+        if len(fps) != len(smiles):
+            valid = [bool(smi) and Chem.MolFromSmiles(smi) is not None for smi in smiles]
+            if sum(valid) != len(fps):
+                raise ValueError("Cannot align TMAP fingerprints with SMILES")
     smiles = [smi for smi, ok in zip(smiles, valid) if ok]
 
     # Fit TMAP, use euclidean for dense descriptors like MQN
@@ -200,7 +215,7 @@ Examples:
         )
     else:
         with open(args.smiles, 'r', encoding='utf-8') as file:
-            smiles = [line.strip() for line in file.readlines() if line.strip()]
+            smiles = [line.strip() for line in file if line.strip()]
 
         if args.representative:
             representative_tmap(

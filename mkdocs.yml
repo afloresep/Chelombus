@@ -49,6 +49,7 @@ plugins:
 
 nav:
   - Home: index.md
+  - Nested TMAP2: nested-tmap.md
   - Getting Started: getting-started.md
   - Choosing k: choosing-k.md
   - API Reference: api.md

@@ -1,65 +1,29 @@
-# Getting Started
+# Getting started
 
 ## Installation
 
-### From PyPI (recommended)
+Use Python 3.11 or later. Run the command that matches your task from the repository root. These instructions target the current checkout.
 
-```bash
-pip install chelombus
-```
+| Task | Install |
+| --- | --- |
+| Map existing clusters | `python -m pip install -e .` |
+| Run the example notebooks | `python -m pip install -e '.[notebook]'` |
+| Train PQ models too | `python -m pip install -e '.[clustering,notebook]'` |
 
-### GPU Support (optional)
+If you already have assigned rows, follow [Build a Nested TMAP2](nested-tmap.md). You can skip all training steps below.
 
-GPU acceleration requires PyTorch and Triton (Linux only). Install PyTorch for your CUDA version; on Linux it includes Triton:
+## Cluster raw molecules
 
-```bash
-pip install torch
-```
+The `clustering` extra provides `pqkmeans`, which requires a supported native build. The original clustering pipeline was tested on Linux x86_64. For the optional GPU path, install PyTorch and Triton for your CUDA environment.
 
-When CUDA is available, `PQEncoder.fit()`, `.transform()`, `PQKMeans.fit()`, and `.predict()` automatically use the GPU. No code changes needed — the library falls back to CPU transparently if CUDA is not detected.
-
-### From Source
-
-```bash
-git clone https://github.com/afloresep/chelombus.git
-cd chelombus
-pip install -e .
-```
-
-!!! warning "Apple Silicon (M1/M2/M3)"
-    The `pqkmeans` library is not currently supported on Apple Silicon Macs. Clustering functionality requires an x86_64 system.
-
-!!! warning "Windows"
-    Not supported natively. `pqkmeans` has no Windows wheels (building it needs MSVC and CMake), and the GPU kernels need Triton, which is Linux only. Use [WSL2](https://learn.microsoft.com/windows/wsl/install) instead.
-
-!!! note "Scripts on macOS (and Windows)"
-    `FingerprintFromSmiles` runs in parallel worker processes, which re-import the calling script on these systems. Put a script's code under `if __name__ == "__main__":`. Notebooks are not affected.
-
-## Quick Start
+The [tutorial notebook](https://github.com/afloresep/Chelombus/blob/master/examples/tutorial.ipynb) demonstrates training on a small sample and keeping IDs aligned when parsing fails. To build a website after prediction, add the labels to the corresponding valid rows.
 
 ```python
-from chelombus import DataStreamer, FingerprintCalculator, PQEncoder, PQKMeans
+from chelombus import NestedTMAP
 
-# 1. Stream SMILES in chunks
-streamer = DataStreamer()
-smiles_gen = streamer.parse_input('molecules.smi', chunksize=100000, smiles_col=0)
-
-# 2. Calculate MQN fingerprints
-fp_calc = FingerprintCalculator()
-for smiles_chunk in smiles_gen:
-    fingerprints = fp_calc.FingerprintFromSmiles(smiles_chunk, fp='mqn')
-    # Save fingerprints...
-
-# 3. Train PQ encoder (uses GPU automatically if available)
-encoder = PQEncoder(k=256, m=6, iterations=20)
-encoder.fit(training_fingerprints, device='auto')
-
-# 4. Transform all fingerprints to PQ codes
-pq_codes = encoder.transform(fingerprints)
-
-# 5. Cluster with PQk-means
-clusterer = PQKMeans(encoder, k=100000)
-labels = clusterer.fit_predict(pq_codes)
+assigned = valid_molecules.assign(cluster_id=labels)
+atlas = NestedTMAP().fit(assigned)
+atlas.write_static("website")
 ```
 
 ## GPU Acceleration
@@ -93,9 +57,9 @@ encoder.fit(X_train, device='auto')
 
 The GPU path uses VRAM-aware batching — it queries free GPU memory and sizes batches automatically so you don't need to worry about OOM errors.
 
-## Visualization
+## Optional standalone maps
 
-Chelombus uses [tmap2](https://github.com/afloresep/tmap2) for interactive TMAP visualizations.
+The following utilities create individual maps. Use [NestedTMAP](nested-tmap.md) for a connected website.
 
 ### From Python
 

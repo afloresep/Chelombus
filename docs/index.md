@@ -6,32 +6,15 @@ Chelombus enables interactive exploration of ultra-large chemical datasets (up t
 
 **Live Demo**: [https://chelombus.gdb.tools](https://chelombus.gdb.tools)
 
-## Overview
+## Start with your data
 
-Chelombus implements the "Nested TMAP" framework for visualizing billion-sized molecular datasets:
+If you already have one cluster ID per SMILES, [build a Nested TMAP2](nested-tmap.md). If you need to cluster raw molecules first, [install the clustering extra](getting-started.md) and [choose the number of clusters](choosing-k.md).
 
+```python
+from chelombus import NestedTMAP
+
+atlas = NestedTMAP().fit(df)
+atlas.show()
 ```
-SMILES → MQN Fingerprints → PQ Encoding → PQk-means Clustering → Nested TMAPs
-```
 
-**Key Features**:
-
-- **Scalability**: Stream billions of molecules without loading everything into memory
-- **Efficiency**: Compress 42-dimensional MQN vectors to 6-byte PQ codes (28x compression)
-- **GPU Acceleration**: Full CUDA pipeline via PyTorch + Triton kernels for fit, transform, and predict
-- **Visualization**: Interactive TMAPs powered by [tmap2](https://github.com/afloresep/tmap2) — navigate from global overview to individual molecules in two clicks
-- **Accessibility**: Runs on commodity hardware (tested: AMD Ryzen 7, 64GB RAM); GPU optional
-
-## Project Structure
-
-```
-chelombus/
-├── chelombus/
-│   ├── encoder/          # Product Quantization encoder (CPU + GPU)
-│   ├── clustering/       # PQk-means wrapper + Triton kernels
-│   ├── streamer/         # Memory-efficient data streaming
-│   └── utils/            # Fingerprints, visualization, cluster I/O
-├── scripts/              # Pipeline and benchmark scripts
-├── examples/             # Tutorial notebooks
-└── tests/                # Unit tests
-```
+The same [API](api.md) accepts Parquet files and exports a single static website.

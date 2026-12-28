@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "dependencies": { "smiles-drawer": "2.1.7" },
+  "devDependencies": { "fflate": "0.8.2" }
+}

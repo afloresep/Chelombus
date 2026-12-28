@@ -114,21 +114,21 @@ class FingerprintCalculator:
             smiles_ok = [smiles[i] for i in valid_idx]
 
         Args:
-            smiles_list (list): A list of SMILES strings.
+            smiles (list | str): A SMILES string or a list of strings.
             fp (str): The fingerprint type to compute (e.g., 'morgan').
             nprocesses (int): Number of worker processes. Defaults to all CPU cores
                 (at most 61 on Windows). Use 1 to compute in the current process.
             return_valid_idx (bool): If True, return ``(valid_idx, fingerprints)``
                 where ``valid_idx`` is an int64 array of the input positions that
                 parsed OK. If False (default), return only the fingerprints.
-            **params: Additional keyword parameters for the fingerprint function.
+            **params (object): Additional keyword parameters for the fingerprint function.
                 For 'morgan', required keys are:
                     - fpSize (int): Number of bits in the fingerprint.
                     - radius (int): Radius for the Morgan fingerprint.
 
         Returns:
-            npt.NDArray: fingerprints with shape (n_valid, fpSize); or, if
-            ``return_valid_idx`` is True, a tuple ``(valid_idx, fingerprints)``.
+            (np.ndarray | tuple): Fingerprints for valid inputs, or the pair
+                `(valid_idx, fingerprints)` if `return_valid_idx=True`.
 
         Raises:
             ValueError: If an unsupported fingerprint type is requested.

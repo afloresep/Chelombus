@@ -1,5 +1,13 @@
 # API Reference
 
+## Nested TMAP2
+
+See the [worked examples](nested-tmap.md) for DataFrame and Parquet inputs.
+
+::: chelombus.nested.NestedTMAP
+    options:
+      members: [fit, show, write_static, close]
+
 ## Core Classes
 
 ### DataStreamer
@@ -18,7 +26,7 @@
 
 ::: chelombus.clustering.PyQKmeans.PQKMeans
 
-## Visualization
+## Standalone maps
 
 ::: chelombus.utils.visualization.create_tmap
 

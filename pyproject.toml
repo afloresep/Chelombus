@@ -31,13 +31,15 @@ dependencies = [
   "scikit-learn>=1.0.0",
   "tmap2>=0.2.0",
   "pyarrow>=10.0.0",
-  "duckdb>=0.9.0",
-  "pqkmeans",
+  "duckdb>=1.4.0",
+  "joblib>=1.4",
   "numba>=0.57.0",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=7.0.0", "pytest-cov>=3.0.0"]
+notebook = ["ipykernel>=6", "nbformat>=5"]
+clustering = ["pqkmeans"]
+dev = ["pqkmeans", "pytest>=7.0.0", "pytest-cov>=3.0.0"]
 
 [project.urls]
 Homepage = "https://github.com/afloresep/chelombus"
@@ -46,7 +48,11 @@ Repository = "https://github.com/afloresep/chelombus"
 
 [project.scripts]
 chelombus-tmap = "chelombus.utils.visualization:main"
+chelombus = "chelombus._atlas.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["chelombus*"]
+
+[tool.setuptools.package-data]
+"chelombus._atlas" = ["static/*"]

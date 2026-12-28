@@ -10,44 +10,44 @@ Chelombus enables interactive exploration of ultra-large chemical datasets (up t
 
 **Live Demo**: [https://chelombus.gdb.tools](https://chelombus.gdb.tools)
 
-## Overview
+## Build a Nested TMAP2
 
-Chelombus implements the "Nested TMAP" framework for visualizing billion-sized molecular datasets:
+Already have clusters? All you need is a pandas DataFrame with `smiles` and `cluster_id` columns. Chelombus preserves your assignments and uses the `id` column if present. Install this checkout once with `python -m pip install -e .`.
 
+```python
+from chelombus import NestedTMAP
+
+atlas = NestedTMAP().fit(df)
+atlas.write_static("website")
+atlas.show()
 ```
-SMILES → MQN Fingerprints → PQ Encoding → PQk-means Clustering → Nested TMAPs
-```
 
-**Key Features**:
-- **Scalability**: Stream billions of molecules without loading everything into memory
-- **Efficiency**: Compress 42-dimensional MQN vectors to 6-byte PQ codes (28x compression)
-- **GPU acceleration**: Optional CUDA support for PQ encoding and cluster assignment (~25x speedup)
-- **Visualization**: Navigate from global overview to individual molecules in two clicks
-- **Accessibility**: Runs on commodity hardware (tested: AMD Ryzen 7, 64GB RAM)
+In Jupyter, `show()` embeds an interactive map. Publish the entire `website/` folder on a static host. You get one HTML page, the original TMAP2 controls and a complete map for each populated cluster. No GPU, npm or fitted clustering model is required to visualize existing assignments.
+
+| Start with | Open |
+| --- | --- |
+| An assigned DataFrame | [Run the notebook with 32 molecules](examples/tutorial.ipynb) |
+| Unordered Parquet files | [Run a small example and scale it up](examples/enamine_1B_clustering.ipynb) |
+| Custom columns, TMAP settings or checkpoints | [Nested TMAP2 guide](docs/nested-tmap.md) |
+| Raw SMILES without assignments | [Train, assign and build a site](scripts/pipeline/README.md) |
+
+For a directory of assigned Parquet files, run one command. Repeat it to resume a build.
+
+```bash
+chelombus build-atlas labels/ website/
+```
 
 ## Installation
 
-### From PyPI (recommended)
+Choose the command that matches your workflow and run it from the repository root with Python 3.11 or later. These instructions use the current checkout. Older releases on PyPI may lack `NestedTMAP`.
 
 ```bash
-pip install chelombus
+python -m pip install -e .                         # Build and export maps
+python -m pip install -e '.[notebook]'             # Add a Jupyter kernel
+python -m pip install -e '.[notebook,clustering]'  # Also train PQ models
 ```
 
-### From Source
-
-```bash
-git clone https://github.com/afloresep/chelombus.git
-cd chelombus
-pip install -e .
-```
-
-## Platform Notes
-
-**Apple Silicon (M1/M2/M3)**: The `pqkmeans` library is not currently supported on Apple Silicon Macs. My plan is to rewrite pqkmeans with Silicon and GPU support but that's for a future release... For now, clustering functionality requires an x86_64 system.
-
-**Windows**: Not supported natively. `pqkmeans` has no Windows wheels (building it needs MSVC and CMake), and the GPU kernels need Triton, which is Linux only. Use [WSL2](https://learn.microsoft.com/windows/wsl/install) instead.
-
-**Scripts on macOS (and Windows)**: `FingerprintFromSmiles` runs in parallel worker processes, which re-import the calling script on these systems. Put a script's code under `if __name__ == "__main__":`. Notebooks are not affected.
+For existing PQ pipelines, install the `clustering` extra to keep `pqkmeans` available. The [installation guide](docs/getting-started.md) covers GPU setup and single-map utilities.
 
 ## GPU Acceleration
 
@@ -88,38 +88,13 @@ python scripts/benchmark_1B_pipeline.py --chunks /path/to/chunks --n 1000000000
 
 The GPU implementation uses a custom Triton kernel for cluster assignment that tiles over centers with an online argmin, never materializing the N x K distance matrix. The kernel supports any number of subvectors M via compile-time unrolling (`tl.static_range`). VRAM usage is ~(M+4) bytes/point, so even an 8 GB GPU can process hundreds of millions of points per batch.
 
-## Quick Start
-
-```python
-from chelombus import DataStreamer, FingerprintCalculator, PQEncoder, PQKMeans
-
-# 1. Stream SMILES in chunks
-streamer = DataStreamer()
-smiles_gen = streamer.parse_input('molecules.smi', chunksize=100000)
-
-# 2. Calculate MQN fingerprints
-fp_calc = FingerprintCalculator()
-for smiles_chunk in smiles_gen:
-    fingerprints = fp_calc.FingerprintFromSmiles(smiles_chunk, fp='mqn')
-    # Save fingerprints...
-
-# 3. Train PQ encoder on sample
-encoder = PQEncoder(k=256, m=6, iterations=20)
-encoder.fit(training_fingerprints)
-
-# 4. Transform all fingerprints to PQ codes
-pq_codes = encoder.transform(fingerprints)
-
-# 5. Cluster with PQk-means
-clusterer = PQKMeans(encoder, k=100000)
-labels = clusterer.fit_predict(pq_codes)
-```
-
 ## Project Structure
 
 ```
 chelombus/
 ├── chelombus/
+│   ├── nested.py         # Public NestedTMAP API
+│   ├── _atlas/           # Grouping, layouts and static viewer
 │   ├── encoder/          # Product Quantization encoder
 │   ├── clustering/       # PQk-means wrapper
 │   ├── streamer/         # Memory-efficient data streaming

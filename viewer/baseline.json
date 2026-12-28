@@ -1,0 +1,601 @@
+{
+  "site": "/mnt/10tb_hdd/enamine_1b/site",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "runs_per_case": 10,
+  "versions": {
+    "playwright": "1.65.2",
+    "psutil": "7.2.2",
+    "numpy": "2.4.3"
+  },
+  "scripts": {
+    "https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.min.js": {
+      "bytes": 32932,
+      "sha256": "66e3d64638daf33ac5fa53bcd27a8a272c6388249a59aec5bd70c7ca3b511a3d"
+    },
+    "https://unpkg.com/smiles-drawer@2.1.7/dist/smiles-drawer.min.js": {
+      "bytes": 252114,
+      "sha256": "955285fac52a7017b3c3658e2cb84bef7f1f76732f3f7cd565d1bb0903232dc2"
+    }
+  },
+  "method": {
+    "setup": "Headless /usr/bin/chromium --enable-unsafe-swiftshader, DPR 1. One discarded root warmup. Fresh context per page, interleaved cases.",
+    "bytes": "Loopback HTTP, in-memory uncompressed HTML plus two intercepted npm JS bodies (CDN SHA-256 checked). No headers, cache or WAN latency.",
+    "draw_ms": "Navigation start to MutationObserver delivery for TMAP2 Complete! after applyColor and redrawEdges. Notification can lag the start of the 200 ms timer.",
+    "ready_ms": "Navigation start to first rAF after #loading.hidden. Includes original 200 ms delay.",
+    "renderer_pss_bytes": "Largest renderer PSS via psutil after ready, before zoom, one tab. Excludes GPU, browser and spare.",
+    "fps": "rAF intervals per second from first trusted wheel to frame following 30 x -60 then 30 x +60 Playwright mouse.wheel at canvas center. Edge u_scale verifies zoom.",
+    "stress": "In-memory fixture only. Cluster 0 template with 100 real clusters (0..99) tiled 10x10, unchanged IDs, SMILES and within-cluster edges. No added links.",
+    "percentiles": "Median and nearest-rank p95 over runs, each page weighted equally."
+  },
+  "cases": {
+    "root": {
+      "samples": [
+        {
+          "draw_ms": 1291,
+          "ready_ms": 1528.2,
+          "renderer_pss_bytes": 162458624,
+          "zoom_factor": 9.49,
+          "wheels": 60,
+          "frames": 120,
+          "zoom_ms": 1983.3,
+          "fps": 60.0,
+          "page": "representatives_TMAP.html",
+          "points": 49862,
+          "edges": 49861,
+          "html_bytes": 3955034,
+          "bytes": 4240080
+        },
+        {
+          "draw_ms": 1262,
+          "ready_ms": 1523.3,
+          "renderer_pss_bytes": 143174656,
+          "zoom_factor": 9.49,
+          "wheels": 60,
+          "frames": 132,
+          "zoom_ms": 2266.6,
+          "fps": 57.8,
+          "page": "representatives_TMAP.html",
+          "points": 49862,
+          "edges": 49861,
+          "html_bytes": 3955034,
+          "bytes": 4240080
+        },
+        {
+          "draw_ms": 1630.6,
+          "ready_ms": 1962.4,
+          "renderer_pss_bytes": 131550208,
+          "zoom_factor": 9.49,
+          "wheels": 60,
+          "frames": 130,
+          "zoom_ms": 2183.2,
+          "fps": 59.09,
+          "page": "representatives_TMAP.html",
+          "points": 49862,
+          "edges": 49861,
+          "html_bytes": 3955034,
+          "bytes": 4240080
+        },
+        {
+          "draw_ms": 1848.6,
+          "ready_ms": 2241.7,
+          "renderer_pss_bytes": 151124992,
+          "zoom_factor": 9.49,
+          "wheels": 60,
+          "frames": 124,
+          "zoom_ms": 2116.6,
+          "fps": 58.11,
+          "page": "representatives_TMAP.html",
+          "points": 49862,
+          "edges": 49861,
+          "html_bytes": 3955034,
+          "bytes": 4240080
+        },
+        {
+          "draw_ms": 1104.7,
+          "ready_ms": 1337.1,
+          "renderer_pss_bytes": 148189184,
+          "zoom_factor": 9.49,
+          "wheels": 60,
+          "frames": 120,
+          "zoom_ms": 1983.3,
+          "fps": 60.0,
+          "page": "representatives_TMAP.html",
+          "points": 49862,
+          "edges": 49861,
+          "html_bytes": 3955034,
+          "bytes": 4240080
+        },
+        {
+          "draw_ms": 1779.3,
+          "ready_ms": 2186.4,
+          "renderer_pss_bytes": 170128384,
+          "zoom_factor": 9.49,
+          "wheels": 60,
+          "frames": 122,
+          "zoom_ms": 2016.6,
+          "fps": 60.0,
+          "page": "representatives_TMAP.html",
+          "points": 49862,
+          "edges": 49861,
+          "html_bytes": 3955034,
+          "bytes": 4240080
+        },
+        {
+          "draw_ms": 1515.6,
+          "ready_ms": 1763.5,
+          "renderer_pss_bytes": 158189568,
+          "zoom_factor": 9.49,
+          "wheels": 60,
+          "frames": 121,
+          "zoom_ms": 1999.9,
+          "fps": 60.0,
+          "page": "representatives_TMAP.html",
+          "points": 49862,
+          "edges": 49861,
+          "html_bytes": 3955034,
+          "bytes": 4240080
+        },
+        {
+          "draw_ms": 1129.6,
+          "ready_ms": 1357.3,
+          "renderer_pss_bytes": 160955392,
+          "zoom_factor": 9.49,
+          "wheels": 60,
+          "frames": 120,
+          "zoom_ms": 1983.3,
+          "fps": 60.0,
+          "page": "representatives_TMAP.html",
+          "points": 49862,
+          "edges": 49861,
+          "html_bytes": 3955034,
+          "bytes": 4240080
+        },
+        {
+          "draw_ms": 1178.3,
+          "ready_ms": 1389.8,
+          "renderer_pss_bytes": 166057984,
+          "zoom_factor": 9.49,
+          "wheels": 60,
+          "frames": 120,
+          "zoom_ms": 1983.3,
+          "fps": 60.0,
+          "page": "representatives_TMAP.html",
+          "points": 49862,
+          "edges": 49861,
+          "html_bytes": 3955034,
+          "bytes": 4240080
+        },
+        {
+          "draw_ms": 1164.6,
+          "ready_ms": 1412.7,
+          "renderer_pss_bytes": 141774848,
+          "zoom_factor": 9.49,
+          "wheels": 60,
+          "frames": 120,
+          "zoom_ms": 1983.2,
+          "fps": 60.0,
+          "page": "representatives_TMAP.html",
+          "points": 49862,
+          "edges": 49861,
+          "html_bytes": 3955034,
+          "bytes": 4240080
+        }
+      ],
+      "summary": {
+        "points": {
+          "p50": 49862.0,
+          "p95": 49862
+        },
+        "edges": {
+          "p50": 49861.0,
+          "p95": 49861
+        },
+        "html_bytes": {
+          "p50": 3955034.0,
+          "p95": 3955034
+        },
+        "bytes": {
+          "p50": 4240080.0,
+          "p95": 4240080
+        },
+        "draw_ms": {
+          "p50": 1276.5,
+          "p95": 1848.6
+        },
+        "ready_ms": {
+          "p50": 1525.75,
+          "p95": 2241.7
+        },
+        "renderer_pss_bytes": {
+          "p50": 154657280.0,
+          "p95": 170128384
+        },
+        "fps": {
+          "p50": 60.0,
+          "p95": 60.0
+        }
+      }
+    },
+    "clusters": {
+      "samples": [
+        {
+          "draw_ms": 474.5,
+          "ready_ms": 656.3,
+          "renderer_pss_bytes": 89270272,
+          "zoom_factor": 9.49,
+          "wheels": 60,
+          "frames": 120,
+          "zoom_ms": 1983.3,
+          "fps": 60.0,
+          "page": "cluster_0.html",
+          "points": 2000,
+          "edges": 1999,
+          "html_bytes": 678709,
+          "bytes": 963755
+        },
+        {
+          "draw_ms": 673.8,
+          "ready_ms": 838,
+          "renderer_pss_bytes": 51907584,
+          "zoom_factor": 9.49,
+          "wheels": 60,
+          "frames": 125,
+          "zoom_ms": 2066.6,
+          "fps": 60.0,
+          "page": "cluster_1.html",
+          "points": 2000,
+          "edges": 1999,
+          "html_bytes": 689697,
+          "bytes": 974743
+        },
+        {
+          "draw_ms": 539,
+          "ready_ms": 729.6,
+          "renderer_pss_bytes": 56577024,
+          "zoom_factor": 9.49,
+          "wheels": 60,
+          "frames": 122,
+          "zoom_ms": 2033.3,
+          "fps": 59.51,
+          "page": "cluster_2.html",
+          "points": 2000,
+          "edges": 1999,
+          "html_bytes": 686505,
+          "bytes": 971551
+        },
+        {
+          "draw_ms": 607.9,
+          "ready_ms": 787,
+          "renderer_pss_bytes": 89537536,
+          "zoom_factor": 9.49,
+          "wheels": 60,
+          "frames": 123,
+          "zoom_ms": 2050.0,
+          "fps": 59.51,
+          "page": "cluster_3.html",
+          "points": 2000,
+          "edges": 1999,
+          "html_bytes": 685101,
+          "bytes": 970147
+        },
+        {
+          "draw_ms": 449.5,
+          "ready_ms": 643.4,
+          "renderer_pss_bytes": 89069568,
+          "zoom_factor": 9.49,
+          "wheels": 60,
+          "frames": 122,
+          "zoom_ms": 2016.6,
+          "fps": 60.0,
+          "page": "cluster_4.html",
+          "points": 2000,
+          "edges": 1999,
+          "html_bytes": 683169,
+          "bytes": 968215
+        },
+        {
+          "draw_ms": 687.5,
+          "ready_ms": 872,
+          "renderer_pss_bytes": 90038272,
+          "zoom_factor": 9.49,
+          "wheels": 60,
+          "frames": 124,
+          "zoom_ms": 2049.9,
+          "fps": 60.0,
+          "page": "cluster_5.html",
+          "points": 2000,
+          "edges": 1999,
+          "html_bytes": 688477,
+          "bytes": 973523
+        },
+        {
+          "draw_ms": 465.4,
+          "ready_ms": 651.8,
+          "renderer_pss_bytes": 88710144,
+          "zoom_factor": 9.49,
+          "wheels": 60,
+          "frames": 120,
+          "zoom_ms": 1983.3,
+          "fps": 60.0,
+          "page": "cluster_6.html",
+          "points": 2000,
+          "edges": 1999,
+          "html_bytes": 687745,
+          "bytes": 972791
+        },
+        {
+          "draw_ms": 498.3,
+          "ready_ms": 694.3,
+          "renderer_pss_bytes": 89412608,
+          "zoom_factor": 9.49,
+          "wheels": 60,
+          "frames": 121,
+          "zoom_ms": 1999.9,
+          "fps": 60.0,
+          "page": "cluster_7.html",
+          "points": 2000,
+          "edges": 1999,
+          "html_bytes": 684977,
+          "bytes": 970023
+        },
+        {
+          "draw_ms": 461.7,
+          "ready_ms": 658.5,
+          "renderer_pss_bytes": 89693184,
+          "zoom_factor": 9.49,
+          "wheels": 60,
+          "frames": 121,
+          "zoom_ms": 1999.8,
+          "fps": 60.01,
+          "page": "cluster_8.html",
+          "points": 2000,
+          "edges": 1999,
+          "html_bytes": 681469,
+          "bytes": 966515
+        },
+        {
+          "draw_ms": 417.3,
+          "ready_ms": 613.7,
+          "renderer_pss_bytes": 64099328,
+          "zoom_factor": 9.49,
+          "wheels": 60,
+          "frames": 120,
+          "zoom_ms": 1983.3,
+          "fps": 60.0,
+          "page": "cluster_9.html",
+          "points": 2000,
+          "edges": 1999,
+          "html_bytes": 689621,
+          "bytes": 974667
+        }
+      ],
+      "summary": {
+        "points": {
+          "p50": 2000.0,
+          "p95": 2000
+        },
+        "edges": {
+          "p50": 1999.0,
+          "p95": 1999
+        },
+        "html_bytes": {
+          "p50": 685803.0,
+          "p95": 689697
+        },
+        "bytes": {
+          "p50": 970849.0,
+          "p95": 974743
+        },
+        "draw_ms": {
+          "p50": 486.4,
+          "p95": 687.5
+        },
+        "ready_ms": {
+          "p50": 676.4,
+          "p95": 872
+        },
+        "renderer_pss_bytes": {
+          "p50": 89169920.0,
+          "p95": 90038272
+        },
+        "fps": {
+          "p50": 60.0,
+          "p95": 60.01
+        }
+      }
+    },
+    "stress": {
+      "samples": [
+        {
+          "draw_ms": 2133.8,
+          "ready_ms": 2301,
+          "renderer_pss_bytes": 187870208,
+          "zoom_factor": 9.49,
+          "wheels": 60,
+          "frames": 120,
+          "zoom_ms": 1983.3,
+          "fps": 60.0,
+          "page": "grid_200k.html",
+          "points": 200000,
+          "edges": 199900,
+          "html_bytes": 8080801,
+          "bytes": 8365847
+        },
+        {
+          "draw_ms": 2728.9,
+          "ready_ms": 2891.2,
+          "renderer_pss_bytes": 174596096,
+          "zoom_factor": 9.49,
+          "wheels": 60,
+          "frames": 122,
+          "zoom_ms": 2016.6,
+          "fps": 60.0,
+          "page": "grid_200k.html",
+          "points": 200000,
+          "edges": 199900,
+          "html_bytes": 8080801,
+          "bytes": 8365847
+        },
+        {
+          "draw_ms": 2374.8,
+          "ready_ms": 2539,
+          "renderer_pss_bytes": 187321344,
+          "zoom_factor": 9.49,
+          "wheels": 60,
+          "frames": 121,
+          "zoom_ms": 2000.0,
+          "fps": 60.0,
+          "page": "grid_200k.html",
+          "points": 200000,
+          "edges": 199900,
+          "html_bytes": 8080801,
+          "bytes": 8365847
+        },
+        {
+          "draw_ms": 2566.1,
+          "ready_ms": 2715.1,
+          "renderer_pss_bytes": 210393088,
+          "zoom_factor": 9.49,
+          "wheels": 60,
+          "frames": 120,
+          "zoom_ms": 1983.3,
+          "fps": 60.0,
+          "page": "grid_200k.html",
+          "points": 200000,
+          "edges": 199900,
+          "html_bytes": 8080801,
+          "bytes": 8365847
+        },
+        {
+          "draw_ms": 2707.5,
+          "ready_ms": 2879.1,
+          "renderer_pss_bytes": 212278272,
+          "zoom_factor": 9.49,
+          "wheels": 60,
+          "frames": 123,
+          "zoom_ms": 2033.4,
+          "fps": 60.0,
+          "page": "grid_200k.html",
+          "points": 200000,
+          "edges": 199900,
+          "html_bytes": 8080801,
+          "bytes": 8365847
+        },
+        {
+          "draw_ms": 2452.8,
+          "ready_ms": 2610,
+          "renderer_pss_bytes": 211459072,
+          "zoom_factor": 9.49,
+          "wheels": 60,
+          "frames": 121,
+          "zoom_ms": 2000.0,
+          "fps": 60.0,
+          "page": "grid_200k.html",
+          "points": 200000,
+          "edges": 199900,
+          "html_bytes": 8080801,
+          "bytes": 8365847
+        },
+        {
+          "draw_ms": 2206.2,
+          "ready_ms": 2361,
+          "renderer_pss_bytes": 211902464,
+          "zoom_factor": 9.49,
+          "wheels": 60,
+          "frames": 120,
+          "zoom_ms": 1983.2,
+          "fps": 60.0,
+          "page": "grid_200k.html",
+          "points": 200000,
+          "edges": 199900,
+          "html_bytes": 8080801,
+          "bytes": 8365847
+        },
+        {
+          "draw_ms": 2036.5,
+          "ready_ms": 2208.1,
+          "renderer_pss_bytes": 211873792,
+          "zoom_factor": 9.49,
+          "wheels": 60,
+          "frames": 120,
+          "zoom_ms": 1983.3,
+          "fps": 60.0,
+          "page": "grid_200k.html",
+          "points": 200000,
+          "edges": 199900,
+          "html_bytes": 8080801,
+          "bytes": 8365847
+        },
+        {
+          "draw_ms": 2140,
+          "ready_ms": 2295.6,
+          "renderer_pss_bytes": 187228160,
+          "zoom_factor": 9.49,
+          "wheels": 60,
+          "frames": 120,
+          "zoom_ms": 2016.5,
+          "fps": 59.01,
+          "page": "grid_200k.html",
+          "points": 200000,
+          "edges": 199900,
+          "html_bytes": 8080801,
+          "bytes": 8365847
+        },
+        {
+          "draw_ms": 2173,
+          "ready_ms": 2325.2,
+          "renderer_pss_bytes": 191965184,
+          "zoom_factor": 9.49,
+          "wheels": 60,
+          "frames": 120,
+          "zoom_ms": 1983.3,
+          "fps": 60.0,
+          "page": "grid_200k.html",
+          "points": 200000,
+          "edges": 199900,
+          "html_bytes": 8080801,
+          "bytes": 8365847
+        }
+      ],
+      "summary": {
+        "points": {
+          "p50": 200000.0,
+          "p95": 200000
+        },
+        "edges": {
+          "p50": 199900.0,
+          "p95": 199900
+        },
+        "html_bytes": {
+          "p50": 8080801.0,
+          "p95": 8080801
+        },
+        "bytes": {
+          "p50": 8365847.0,
+          "p95": 8365847
+        },
+        "draw_ms": {
+          "p50": 2290.5,
+          "p95": 2728.9
+        },
+        "ready_ms": {
+          "p50": 2450.0,
+          "p95": 2891.2
+        },
+        "renderer_pss_bytes": {
+          "p50": 201179136.0,
+          "p95": 212278272
+        },
+        "fps": {
+          "p50": 60.0,
+          "p95": 60.0
+        }
+      }
+    }
+  },
+  "chromium": "132.0.6834.83",
+  "gpu": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4090/PCIe/SSE2, OpenGL 4.5.0)"
+}

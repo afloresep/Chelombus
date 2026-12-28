@@ -13,14 +13,16 @@ def __getattr__(name):
     # PQEncoder and PQKMeans pull in torch, numba and pqkmeans, so they load on
     # first use. This keeps `import chelombus` fast, which matters most for
     # fingerprint worker processes on Windows and macOS (each re-imports it).
-    if name == "PQEncoder":
+    if name == "NestedTMAP":
+        from .nested import NestedTMAP as value
+    elif name == "PQEncoder":
         from .encoder.encoder import PQEncoder as value
     elif name == "PQKMeans":
         try:
             from .clustering.PyQKmeans import PQKMeans as value
         except ImportError as e:
             import warnings
-            warnings.warn(f"PQKMeans not available: {e}")
+            warnings.warn(f"PQKMeans needs the clustering extra. Install chelombus[clustering]. {e}")
             value = None  # pqkmeans or numba not installed
     else:
         raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
@@ -60,6 +62,7 @@ except ImportError:
 __version__ = "0.2.2"
 __all__ = [
     # Core classes
+    "NestedTMAP",
     "DataStreamer",
     "PQEncoder",
     "FingerprintCalculator",
