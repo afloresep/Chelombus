@@ -55,3 +55,55 @@ def test_repair_with_competing_donors_and_representatives():
     scores = x[:, :5] / np.linalg.norm(x, axis=1, keepdims=True)
     for cid, row in enumerate(rows):
         assert scores[row, cid] == scores[labels == cid, cid].max()
+
+
+def test_ecfp_cli_to_nested_map(tmp_path):
+    import json
+    from pathlib import Path
+
+    import pyarrow.parquet as pq
+
+    torch = pytest.importorskip("torch")
+    from chelombus._atlas.cli import main
+
+    fixture = Path(__file__).resolve().parents[1] / "examples/assigned_molecules.csv"
+    smiles = [line.split(",")[1] for line in fixture.read_text().splitlines()[1:]]
+    source = tmp_path / "sample.smi"
+    source.write_text("".join(f"{smi} M{i:04}\n" for i, smi in enumerate(smiles * 7)))
+    out = tmp_path / "run"
+    previous = torch.get_num_threads()
+    try:
+        torch.set_num_threads(1)
+        main(
+            [
+                "cluster-ecfp4",
+                "--input",
+                str(source),
+                "--output",
+                str(out),
+                "-k",
+                "2",
+                "--device",
+                "cpu",
+                "--workers",
+                "1",
+                "--id-col",
+                "1",
+                "--chunksize",
+                "300",
+                "--atlas",
+                "--jobs",
+                "1",
+            ]
+        )
+    finally:
+        torch.set_num_threads(previous)
+    table = pq.read_table(out / "labels")
+    assert sorted(table["id"].to_pylist()) == [
+        f"M{i:04}" for i in range(len(smiles) * 7)
+    ]
+    assert set(table["cluster_id"].to_pylist()) == {0, 1}
+    meta = json.loads((out / "atlas/metadata.json").read_bytes())
+    assert meta["totalRows"] == len(table)
+    assert (out / "atlas/index.html").is_file()
+    assert len(list((out / "atlas/cluster").glob("*.bin"))) == 2

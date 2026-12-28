@@ -94,20 +94,25 @@ want to run them one at a time or change something.
 
 ### Optional ECFP4 clustering
 
-Leave `run_all.sh` unchanged for MQN + PQKMeans. For the ECFP4 option, install
-`pip install -e '.[ecfp]'` in the compute environment and use a fresh output
-directory. Run this command **instead of steps 1, 2 and 4**.
+To cluster raw SMILES with ECFP4 and publish a Nested TMAP2, install the
+development checkout in one environment. The existing MQN pipeline is unchanged.
 
 ```bash
-$PQ scripts/pipeline/ecfp.py --input all_molecules.smi --output OUT \
-    --n-clusters 1000 --device auto --workers 12
+python -m pip install -e '.[ecfp]'
+chelombus cluster-ecfp4 --input all_molecules.smi --output OUT -k 1000 --atlas
 ```
 
-Use `--smiles-col 1 --id-col 0` for ID-first files. Continue with steps **3, 5
-and 6** below. The script writes `OUT/models/ecfp.npz`, the usual Parquet files
-in `OUT/labels`, and `OUT/representatives.csv`. To repeat assignment without
-training, replace `--n-clusters 1000` with `--model OUT/models/ecfp.npz`.
-Assignment restarts from the beginning.
+This example needs at least 400,000 valid rows. Use a fresh output directory.
+Put SMILES first, or pass `--smiles-col 1 --id-col 0` for ID-first files.
+The command writes `OUT/models/ecfp.npz`, Parquet assignments in `OUT/labels/`,
+`OUT/representatives.csv` and a static website in `OUT/atlas/`. Serve that
+directory with `python -m http.server 8000 --directory OUT/atlas`.
+
+Omit `--atlas` for assignments only. Build or resume the website later with
+`chelombus build-atlas OUT/labels OUT/atlas`. Set `--jobs` to control map
+parallelism and `--workers` to control fingerprint workers during clustering.
+To reuse a model, replace `-k 1000` with `--model OUT/models/ecfp.npz`
+and choose a new output directory. Assignment restarts from the beginning.
 
 - Workers compute binary RDKit Morgan fingerprints (radius 2, 2048 bits,
   RDKit defaults) directly from SMILES. Invalid rows and their IDs are dropped.
@@ -122,8 +127,10 @@ Assignment restarts from the beginning.
   int32 labels, regenerating fingerprints for repair as needed. A deficit can
   require another pass over donors. It checks the final counts against
   [0.5, 1.5] times the mean, rounded outward, before publishing the Parquet files.
-- The representative is the final member with highest cosine to its center.
-  The primary layout still uses MQN and the secondary maps use Morgan/Jaccard.
+- The CSV lists the final member with highest cosine to each center. The
+  website uses the standard NestedTMAP selection from the labels instead,
+  choosing a representative near the MQN median of up to 500 members.
+  Its overview uses MQN and its cluster maps use Morgan/Jaccard.
 
 ## 4. The steps, one by one
 

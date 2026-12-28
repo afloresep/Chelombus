@@ -37,6 +37,17 @@ For a directory of assigned Parquet files, run one command. Repeat it to resume 
 chelombus build-atlas labels/ website/
 ```
 
+### Start with raw SMILES
+
+The development version includes optional ECFP4 clustering. From a checkout of this repository, install the extra once. Then train, assign and build the website with one command.
+
+```bash
+python -m pip install -e '.[ecfp]'
+chelombus cluster-ecfp4 --input molecules.smi --output run -k 10000 --atlas
+```
+
+Use a new output directory. Training needs at least 400 valid molecules per cluster across two samples (4 million for this example). Open the site in `run/atlas/` through a static web server, or use the assignments in `run/labels/` directly. [Input columns, model reuse and resource requirements](scripts/pipeline/README.md#optional-ecfp4-clustering).
+
 ## Installation
 
 Install [Chelombus from PyPI](https://pypi.org/project/chelombus/). Nested maps require Chelombus 0.3.0 or later. To upgrade an existing installation, run `pip install -U chelombus`.
