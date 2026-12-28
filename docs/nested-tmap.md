@@ -63,6 +63,8 @@ print(page)
 
 Copy the whole `website/` directory to a static host. It contains one `index.html`, TMAP2 controls, overview data and one compressed binary per cluster. The files include structures and IDs. Keep private libraries on a private host.
 
+For clusters with at least 500,000 rows, new builds also write a small density image in `preview/`. Zooming past these clusters loads only their previews. Entering a cluster loads every row for filtering, search and export. Existing sites without previews still work.
+
 To test locally, run the following and open [the site](http://127.0.0.1:8863/).
 
 ```bash

@@ -12,6 +12,7 @@ from rdkit.Chem import rdMolDescriptors
 from scipy.spatial import cKDTree
 from tmap.visualization import TmapViz
 
+from . import density
 from .layouts import BUCKET_SIZE, _features, _tree, counts, layout, members
 from .render import publish, write
 
@@ -191,8 +192,10 @@ def compute(work, primary, secondary_params, title, n_jobs, progress):
             done += 1
             if done <= 5 or done % 25 == 0 or done == len(sizes):
                 progress(f"{done}/{len(sizes)} complete")
+    density.previews(site, sizes)
     files = {p.name: p.read_bytes() for p in directory.glob("*.bin")}
     meta = json.loads((directory / "metadata.json").read_bytes())
+    meta["previewMinRows"] = density.MIN_ROWS
     meta["library"] = title
     files["metadata.json"] = json.dumps(meta).encode()
     publish(site, files)

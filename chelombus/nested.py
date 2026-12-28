@@ -10,6 +10,7 @@ import tempfile
 import webbrowser
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from itertools import chain
 from pathlib import Path
 from threading import Thread
 from typing import Self
@@ -42,8 +43,9 @@ def _parameters(model: TMAP, level: str) -> dict:
 def _validate_output(dest: Path):
     if dest.is_file():
         raise ValueError(f"Expected an output directory, got {dest}")
-    if (dest / "cluster").is_symlink():
-        raise ValueError("The output cluster directory cannot be a symlink")
+    for name in ("cluster", "preview"):
+        if (dest / name).is_symlink():
+            raise ValueError(f"The output {name} directory cannot be a symlink")
     if dest.exists() and any(dest.iterdir()):
         metadata = dest / "metadata.json"
         if (
@@ -187,8 +189,12 @@ class NestedTMAP:
         # Link on the same filesystem to avoid storing a second full library.
         with tempfile.TemporaryDirectory(dir=dest) as tmp:
             staging = Path(tmp)
-            for tile in (src / "cluster").glob("*.bin"):
-                target = dest / "cluster" / tile.name
+            for tile in chain(
+                (src / "cluster").glob("*.bin"), (src / "preview").glob("*.bin")
+            ):
+                target = dest / tile.parent.name / tile.name
+                if tile.parent.name != "cluster":
+                    target.parent.mkdir(exist_ok=True)
                 if target.exists() and target.samefile(tile):
                     continue
                 pending = staging / tile.name
