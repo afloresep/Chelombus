@@ -1,19 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
-         <loc>https://chelombus.gdb.tools/</loc>
-         <lastmod>2026-04-10</lastmod>
+         <loc>https://afloresep.github.io/Chelombus/</loc>
+         <lastmod>2026-12-28</lastmod>
     </url>
     <url>
-         <loc>https://chelombus.gdb.tools/api/</loc>
-         <lastmod>2026-04-10</lastmod>
+         <loc>https://afloresep.github.io/Chelombus/api/</loc>
+         <lastmod>2026-12-28</lastmod>
     </url>
     <url>
-         <loc>https://chelombus.gdb.tools/choosing-k/</loc>
-         <lastmod>2026-04-10</lastmod>
+         <loc>https://afloresep.github.io/Chelombus/choosing-k/</loc>
+         <lastmod>2026-12-28</lastmod>
     </url>
     <url>
-         <loc>https://chelombus.gdb.tools/getting-started/</loc>
-         <lastmod>2026-04-10</lastmod>
+         <loc>https://afloresep.github.io/Chelombus/getting-started/</loc>
+         <lastmod>2026-12-28</lastmod>
+    </url>
+    <url>
+         <loc>https://afloresep.github.io/Chelombus/nested-tmap/</loc>
+         <lastmod>2026-12-28</lastmod>
     </url>
 </urlset>

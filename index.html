@@ -10,18 +10,18 @@
       
       
       
-        <link rel="canonical" href="https://chelombus.gdb.tools/">
+        <link rel="canonical" href="https://afloresep.github.io/Chelombus/">
       
       
       
-        <link rel="next" href="getting-started/">
+        <link rel="next" href="nested-tmap/">
       
       
         
       
       
       <link rel="icon" href="assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.5">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -29,10 +29,10 @@
       
     
     
-      <link rel="stylesheet" href="assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -53,7 +53,7 @@
     
       <link rel="stylesheet" href="assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL(".",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL(".",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -320,10 +320,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#overview" class="md-nav__link">
+  <a href="#install-from-pypi" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Overview
+        Install from PyPI
       
     </span>
   </a>
@@ -331,10 +331,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#project-structure" class="md-nav__link">
+  <a href="#start-with-your-data" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Project Structure
+        Start with your data
       
     </span>
   </a>
@@ -345,6 +345,33 @@
   
 </nav>
       
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="nested-tmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nested TMAP2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -457,10 +484,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#overview" class="md-nav__link">
+  <a href="#install-from-pypi" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Overview
+        Install from PyPI
       
     </span>
   </a>
@@ -468,10 +495,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#project-structure" class="md-nav__link">
+  <a href="#start-with-your-data" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Project Structure
+        Start with your data
       
     </span>
   </a>
@@ -502,29 +529,18 @@
 <p><strong>Billion-scale molecular clustering and visualization on commodity hardware.</strong></p>
 <p>Chelombus enables interactive exploration of ultra-large chemical datasets (up to billions of molecules) using Product Quantization and nested TMAPs. Process the entire Enamine REAL database (9.6B molecules) on a single workstation.</p>
 <p><strong>Live Demo</strong>: <a href="https://chelombus.gdb.tools">https://chelombus.gdb.tools</a></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>Chelombus implements the "Nested TMAP" framework for visualizing billion-sized molecular datasets:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>SMILES → MQN Fingerprints → PQ Encoding → PQk-means Clustering → Nested TMAPs
+<h2 id="install-from-pypi">Install from PyPI<a class="headerlink" href="#install-from-pypi" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pip<span class="w"> </span>install<span class="w"> </span>chelombus
 </code></pre></div>
-<p><strong>Key Features</strong>:</p>
-<ul>
-<li><strong>Scalability</strong>: Stream billions of molecules without loading everything into memory</li>
-<li><strong>Efficiency</strong>: Compress 42-dimensional MQN vectors to 6-byte PQ codes (28x compression)</li>
-<li><strong>GPU Acceleration</strong>: Full CUDA pipeline via PyTorch + Triton kernels for fit, transform, and predict</li>
-<li><strong>Visualization</strong>: Interactive TMAPs powered by <a href="https://github.com/afloresep/tmap2">tmap2</a> — navigate from global overview to individual molecules in two clicks</li>
-<li><strong>Accessibility</strong>: Runs on commodity hardware (tested: AMD Ryzen 7, 64GB RAM); GPU optional</li>
-</ul>
-<h2 id="project-structure">Project Structure<a class="headerlink" href="#project-structure" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>chelombus/
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>├── chelombus/
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>│   ├── encoder/          # Product Quantization encoder (CPU + GPU)
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>│   ├── clustering/       # PQk-means wrapper + Triton kernels
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>│   ├── streamer/         # Memory-efficient data streaming
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>│   └── utils/            # Fingerprints, visualization, cluster I/O
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>├── scripts/              # Pipeline and benchmark scripts
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>├── examples/             # Tutorial notebooks
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>└── tests/                # Unit tests
+<p>Use Python 3.11 or later. For installations older than 0.3.0, run <code>pip install -U chelombus</code>. You can also <a href="https://chelombus.gdb.tools/tutorial">try the tutorial in your browser</a>.</p>
+<h2 id="start-with-your-data">Start with your data<a class="headerlink" href="#start-with-your-data" title="Permanent link">&para;</a></h2>
+<p>If you already have one cluster ID per SMILES, <a href="nested-tmap/">build a Nested TMAP2</a>. If you need to cluster raw molecules first, <a href="getting-started/">install the clustering extra</a> and <a href="choosing-k/">choose the number of clusters</a>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">chelombus</span><span class="w"> </span><span class="kn">import</span> <span class="n">NestedTMAP</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">atlas</span> <span class="o">=</span> <span class="n">NestedTMAP</span><span class="p">()</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">df</span><span class="p">)</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">atlas</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
 </code></pre></div>
+<p>The same <a href="api/">API</a> accepts Parquet files and exports a single static website.</p>
 
 
 
@@ -574,10 +590,10 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": ".", "features": ["content.code.copy", "navigation.sections", "navigation.expand", "toc.follow"], "search": "assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": ".", "features": ["content.code.copy", "navigation.sections", "navigation.expand", "toc.follow"], "search": "assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>
