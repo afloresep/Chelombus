@@ -102,7 +102,7 @@ python -m pip install -U 'chelombus[ecfp]'
 chelombus cluster-ecfp4 --input all_molecules.smi --output OUT -k 1000 --atlas
 ```
 
-This example needs at least 400,000 valid rows. Use a fresh output directory.
+In Chelombus 0.5.0 this example needs 200,000 valid rows. Add `--balanced` when training to enforce size bounds (400,000 rows). Use a fresh output directory.
 Put SMILES first, or pass `--smiles-col 1 --id-col 0` for ID-first files.
 The command writes `OUT/models/ecfp.npz`, Parquet assignments in `OUT/labels/`,
 `OUT/representatives.csv` and a static website in `OUT/atlas/`. Serve that
@@ -116,17 +116,15 @@ and choose a new output directory. Assignment restarts from the beginning.
 
 - Workers compute binary RDKit Morgan fingerprints (radius 2, 2048 bits,
   RDKit defaults) directly from SMILES. Invalid rows and their IDs are dropped.
-- The script counts rows, then draws two disjoint uniform samples across all
-  files. Each needs at least 200 valid rows per center. Use `--fit-rows` to
-  increase **each** split. K = 100,000 needs 20M rows per split. Allow about
-  22 GB of host RAM for sampling at this K.
-- Spherical k-means fits unit vectors, then learns cluster prices and calibrates
-  them on the second sample. The model stores FP32 centers and prices. CUDA
-  uses TF32 where available. Use `--device cpu` for small inputs.
-- Assignment maximizes cosine minus price. The script stages IDs, SMILES and
-  int32 labels, regenerating fingerprints for repair as needed. A deficit can
-  require another pass over donors. It checks the final counts against
-  [0.5, 1.5] times the mean, rounded outward, before publishing the Parquet files.
+- By default the pipeline draws one uniform training sample, fits spherical
+  k-means and assigns by cosine similarity. It writes final Parquet chunks
+  directly. Each sample needs 200 valid rows per centre. Use `--fit-rows`
+  to increase that number. At K = 100,000, the default sample has 20M rows.
+- With `--balanced`, a second disjoint sample calibrates cluster prices.
+  The pipeline stages assignments and repairs them to within 0.5 to 1.5
+  times the mean, rounded outwards. Repair can involve another pass over
+  donor molecules. The model records which mode to use for later assignments.
+  See the [ECFP4 guide](../../docs/ecfp4.md) for examples.
 - The CSV lists the final member with highest cosine to each center. The
   website uses the standard NestedTMAP selection from the labels instead,
   choosing a representative near the MQN median of up to 500 members.

@@ -1,4 +1,4 @@
-"""Stream SMILES into balanced ECFP4 clusters and optionally build a nested map."""
+"""Stream SMILES into ECFP4 clusters and optionally build a nested map."""
 
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ def log(message):
 
 
 def sample(args, pool, per_split):
-    """Draw two disjoint uniform samples from all files, including the last one."""
+    """Draw a uniform training sample and, for balancing, a disjoint calibration sample."""
 
     def chunks():
         return DataStreamer().parse_input(
@@ -32,16 +32,14 @@ def sample(args, pool, per_split):
         )
 
     total = sum(map(len, chunks()))
-    needed = 2 * per_split
+    needed = (2 if args.balanced else 1) * per_split
     if total < needed:
-        raise ValueError(
-            f"Need {needed:,} rows for fit and calibration, found {total:,}"
-        )
+        raise ValueError(f"Need {needed:,} rows for sampling, found {total:,}")
     # Independent inclusion, then a random permutation of the valid rows.
     # Leave some headroom for parse failures and binomial variation.
     rng = np.random.default_rng(args.seed)
     rate = min(1.0, (needed * 1.02 + 1000) / total)
-    log(f"Sampling {total:,} rows for two splits of {per_split:,}")
+    log(f"Sampling {needed:,} of {total:,} rows (balanced={args.balanced})")
     parts = []
     for chunk in chunks():
         chosen = np.flatnonzero(rng.random(len(chunk)) < rate)
@@ -62,7 +60,8 @@ def sample(args, pool, per_split):
         keep = dest < needed
         result[dest[keep]] = part[keep]
         start += len(part)
-    return result[:per_split], result[per_split:]
+    calibration = result[per_split:] if args.balanced else None
+    return result[:per_split], calibration
 
 
 def fingerprint_batches(chunks, pool):
@@ -84,8 +83,6 @@ def assign(args, model, pool, tmp):
     from chelombus.clustering.spherical import Representatives
 
     reps = Representatives(model.k)
-    offsets = [0]
-    files = []
     chunks = DataStreamer().parse_input(
         args.input,
         chunksize=args.chunksize,
@@ -93,26 +90,63 @@ def assign(args, model, pool, tmp):
         id_col=args.id_col,
         with_ids=True,
     )
-    dropped = 0
-    with (tmp / "labels.i32").open("wb") as f:
+    out = tmp / "labels"
+    out.mkdir()
+
+    def predictions():
+        dropped = start = 0
         for chunk, valid, packed in fingerprint_batches(chunks, pool):
             dropped += len(chunk) - len(valid)
             if not len(valid):
                 continue
             ids, sims = model.predict(packed, return_similarity=True)
+            reps.update(np.arange(start, start + len(ids)), ids, sims)
+            yield chunk, valid, ids, start
+            start += len(ids)
+            log(f"Assigned {start:,} rows, dropped {dropped:,}")
+        if not start:
+            raise ValueError("No valid molecules to assign")
+
+    if model.balanced:
+        _assign_balanced(model, pool, tmp, predictions(), reps)
+    else:
+        # Write final labels straight away. Keep only the best member per
+        # occupied centre, even when assigning a tiny library to a large model.
+        members = {}
+        for i, (chunk, valid, ids, start) in enumerate(predictions()):
+            for cid in np.flatnonzero(reps.rows >= start):
+                members[cid] = chunk[valid[reps.rows[cid] - start]]
+            table = _molecules(chunk, valid).append_column("cluster_id", pa.array(ids))
+            pq.write_table(table, out / f"chunk_{i:05d}.parquet", compression="zstd")
+        with (tmp / "representatives.csv").open("w", newline="") as f:
+            writer = csv.writer(f)
+            writer.writerow(["id", "smiles", "cluster_id"])
+            for cid in sorted(members):
+                writer.writerow([*members[cid], cid])
+        log(f"Occupied {len(members):,} of {model.k:,} centres")
+    out.rename(args.output / "labels")
+    (tmp / "representatives.csv").replace(args.output / "representatives.csv")
+
+
+def _molecules(chunk, valid):
+    return pa.table(
+        {
+            "id": [chunk[i][0] for i in valid],
+            "smiles": [chunk[i][1] for i in valid],
+        }
+    )
+
+
+def _assign_balanced(model, pool, tmp, batches, reps):
+    """Stage molecules for the size repair pass before writing final labels."""
+    offsets = [0]
+    files = []
+    with (tmp / "labels.i32").open("wb") as f:
+        for chunk, valid, ids, start in batches:
             ids.tofile(f)
-            start = offsets[-1]
             offsets.append(start + len(ids))
-            reps.update(np.arange(start, offsets[-1]), ids, sims)
-            table = pa.table(
-                {
-                    "id": [chunk[i][0] for i in valid],
-                    "smiles": [chunk[i][1] for i in valid],
-                }
-            )
             files.append(tmp / f"chunk_{len(files):05d}.parquet")
-            pq.write_table(table, files[-1], compression="zstd")
-            log(f"Assigned {offsets[-1]:,} rows, dropped {dropped:,}")
+            pq.write_table(_molecules(chunk, valid), files[-1], compression="zstd")
 
     def fetch(rows):
         """Regenerate only the requested fingerprints from the staged SMILES."""
@@ -127,15 +161,12 @@ def assign(args, model, pool, tmp):
             raise RuntimeError("Could not reproduce all selected fingerprints")
         return data
 
-    if not files:
-        raise ValueError("No valid molecules to assign")
     labels = np.memmap(tmp / "labels.i32", dtype=np.int32, mode="r+")
     sizes, rows = model.repair(labels, fetch, reps)
     log(
         f"Certified {len(sizes):,} clusters, size range {sizes.min():,} to {sizes.max():,}"
     )
     out = tmp / "labels"
-    out.mkdir()
     with (tmp / "representatives.csv").open("w", newline="") as f:
         writer = csv.writer(f)
         writer.writerow(["id", "smiles", "cluster_id"])
@@ -151,8 +182,6 @@ def assign(args, model, pool, tmp):
             pq.write_table(table, out / path.name, compression="zstd")
             path.unlink()
     del labels
-    out.rename(args.output / "labels")
-    (tmp / "representatives.csv").replace(args.output / "representatives.csv")
 
 
 def add_arguments(p: argparse.ArgumentParser):
@@ -164,7 +193,12 @@ def add_arguments(p: argparse.ArgumentParser):
     )
     group.add_argument("--model", type=Path, help="Assign with an existing model")
     p.add_argument(
-        "--fit-rows", type=int, help="Rows per split (default 200 per center)"
+        "--balanced",
+        action="store_true",
+        help="Train with a second sample and constrain sizes to 0.5–1.5 times the mean",
+    )
+    p.add_argument(
+        "--fit-rows", type=int, help="Rows per sample (default 200 per center)"
     )
     p.add_argument("--smiles-col", type=int, default=0)
     p.add_argument("--id-col", type=int)
@@ -205,6 +239,8 @@ def run(args):
 
     if args.chunksize < 1 or args.workers < 1:
         raise ValueError("--chunksize and --workers must be positive")
+    if args.model and args.balanced:
+        raise ValueError("--model restores its own balance mode. Omit --balanced.")
     if args.model and args.fit_rows is not None:
         raise ValueError("--fit-rows only applies when training with --n-clusters")
     if any((args.output / name).exists() for name in ("labels", "representatives.csv")):
@@ -221,7 +257,11 @@ def run(args):
             if n < minimum:
                 raise ValueError(f"--fit-rows must be at least {minimum:,} per split")
             model = SphericalKMeans(
-                args.n_clusters, seed=args.seed, device=args.device, verbose=True
+                args.n_clusters,
+                balanced=args.balanced,
+                seed=args.seed,
+                device=args.device,
+                verbose=True,
             )
             model.fit(*sample(args, pool, n))
             path = args.output / "models" / "ecfp.npz"

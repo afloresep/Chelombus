@@ -26,10 +26,10 @@ In Jupyter, `show()` embeds an interactive map. Publish the entire `website/` fo
 
 | Start with | Open |
 | --- | --- |
-| An assigned DataFrame | [Run the notebook with 32 molecules](https://github.com/afloresep/Chelombus/blob/v0.4.0/examples/tutorial.ipynb) |
-| Unordered Parquet files | [Run a small example and scale it up](https://github.com/afloresep/Chelombus/blob/v0.4.0/examples/enamine_1B_clustering.ipynb) |
-| Custom columns, TMAP settings or checkpoints | [Nested TMAP2 guide](https://github.com/afloresep/Chelombus/blob/v0.4.0/docs/nested-tmap.md) |
-| Raw SMILES without assignments | [Train, assign and build a site](https://github.com/afloresep/Chelombus/blob/v0.4.0/scripts/pipeline/README.md) |
+| An assigned DataFrame | [Run the notebook with 32 molecules](https://github.com/afloresep/Chelombus/blob/v0.5.0/examples/tutorial.ipynb) |
+| Unordered Parquet files | [Run a small example and scale it up](https://github.com/afloresep/Chelombus/blob/v0.5.0/examples/enamine_1B_clustering.ipynb) |
+| Custom columns, TMAP settings or checkpoints | [Nested TMAP2 guide](https://github.com/afloresep/Chelombus/blob/v0.5.0/docs/nested-tmap.md) |
+| Raw SMILES without assignments | [Train, assign and build a site](https://github.com/afloresep/Chelombus/blob/v0.5.0/docs/ecfp4.md) |
 
 For a directory of assigned Parquet files, run one command. Repeat it to resume a build.
 
@@ -39,14 +39,16 @@ chelombus build-atlas labels/ website/
 
 ### Start with raw SMILES
 
-Chelombus 0.4.0 adds balanced ECFP4 clustering on CPU or CUDA. Install the extra once, then train, assign and export a website from a text file with one SMILES per line.
+The ECFP4 pipeline fits spherical k-means on CPU or CUDA, assigns each molecule to its nearest centre and exports a website. Use one SMILES per line and a fresh output directory.
+
+Chelombus 0.5.0 uses unconstrained cluster sizes by default. Install the ECFP4 extra and run the following commands with Python 3.11 or later.
 
 ```bash
 python -m pip install -U 'chelombus[ecfp]'
 chelombus cluster-ecfp4 --input molecules.smi --output run -k 10000 --atlas
 ```
 
-Use a new output directory. Training needs at least 400 valid molecules per cluster across two samples (4 million for this example). Open the site in `run/atlas/` through a static web server, or use the assignments in `run/labels/` directly. [Input columns, model reuse and resource requirements](https://github.com/afloresep/Chelombus/blob/v0.4.0/docs/ecfp4.md).
+For 10,000 centres, the default needs at least 2 million valid molecules. Add `--balanced` when training to keep sizes between 0.5 and 1.5 times the mean. This mode needs at least 4 million valid molecules, as in 0.4.0. Serve `run/atlas/` through a static web server or use the Parquet assignments in `run/labels/`. [Examples and model reuse](https://github.com/afloresep/Chelombus/blob/v0.5.0/docs/ecfp4.md).
 
 ## Installation
 
@@ -58,7 +60,7 @@ pip install 'chelombus[notebook]'     # Add a Jupyter kernel
 pip install 'chelombus[clustering]'   # Train PQ models
 ```
 
-For existing PQ pipelines, install the `clustering` extra to keep `pqkmeans` available. The [installation guide](https://github.com/afloresep/Chelombus/blob/v0.4.0/docs/getting-started.md) covers GPU setup and single-map utilities.
+For existing PQ pipelines, install the `clustering` extra to keep `pqkmeans` available. The [installation guide](https://github.com/afloresep/Chelombus/blob/v0.5.0/docs/getting-started.md) covers GPU setup and single-map utilities.
 
 ## GPU Acceleration
 
@@ -116,7 +118,7 @@ chelombus/
 └── tests/                # Unit tests
 ```
 
-> **Want to run the whole thing end-to-end?** See **[`scripts/pipeline/`](https://github.com/afloresep/Chelombus/blob/v0.4.0/scripts/pipeline/README.md)**.
+> **Want to run the whole thing end-to-end?** See **[`scripts/pipeline/`](https://github.com/afloresep/Chelombus/blob/v0.5.0/docs/ecfp4.md)**.
 > It is a self-contained, numbered, copy-paste example that takes a plain SMILES
 > file all the way to a browsable nested-TMAP website, with a one-command driver
 > (`run_all.sh`) and a plain-English README.
@@ -196,7 +198,7 @@ Contributions are welcome! Please:
 
 ## License
 
-MIT License. See [LICENSE](https://github.com/afloresep/Chelombus/blob/v0.4.0/LICENSE) for details.
+MIT License. See [LICENSE](https://github.com/afloresep/Chelombus/blob/v0.5.0/LICENSE) for details.
 
 ## Acknowledgments
 

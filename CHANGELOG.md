@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.0] - 2026-12-29
+
+### Changed
+- New ECFP4 fits use nearest-centre assignment by default and need one sample of at least 200 rows per centre. The CLI writes final Parquet chunks without a repair pass.
+- Use `--balanced` or `SphericalKMeans(k, balanced=True)` to enforce size bounds. The two-sample Python call and models saved by 0.4.0 keep their previous behaviour.
+
 ## [0.4.0] - 2026-12-28
 
 ### Added

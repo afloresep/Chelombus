@@ -1,4 +1,4 @@
-"""Spherical k-means for packed binary ECFP4, with additive cluster prices."""
+"""Spherical k-means for packed binary ECFP4, with optional size constraints."""
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -74,11 +74,15 @@ def _ascent(ids, sims, prices, bounds, steps):
 class SphericalKMeans:
     """Fit on independent samples of packed ECFP4 (uint8, 256 bytes per row).
 
-    Use at least 200 rows per cluster in each sample. Predict one batch at a
-    time, then call repair on the full label vector for hard size guarantees.
+    By default, fit one sample and assign each molecule to its nearest centre
+    by cosine similarity. Use balanced=True with a separate calibration sample
+    and call repair on all predictions for hard size bounds. Each sample needs
+    at least 200 rows per cluster.
     """
 
-    def __init__(self, k: int, *, device="auto", seed=0, verbose=False):
+    def __init__(
+        self, k: int, *, balanced: bool | None = None, device="auto", seed=0, verbose=False
+    ):
         if k < 1 or device not in ("auto", "cpu", "gpu"):
             raise ValueError("Expected positive k and device 'auto', 'cpu' or 'gpu'")
         if device == "gpu" and not torch.cuda.is_available():
@@ -86,6 +90,9 @@ class SphericalKMeans:
         gpu = device == "gpu" or (device == "auto" and torch.cuda.is_available())
         self.device = torch.device("cuda" if gpu else "cpu")
         self.k = k
+        # In 0.4, passing two samples was the only fit signature.
+        self._balance_option = balanced
+        self.balanced = bool(balanced)
         self.seed = seed
         self.verbose = verbose
         self._tile = max(1, min(16384, 200_000_000 // k))
@@ -98,7 +105,8 @@ class SphericalKMeans:
         for s in range(0, len(packed), self._tile):
             x = _unit(packed[s:s + self._tile], self.device)
             scores = x @ self.centers.T
-            scores -= self.prices
+            if self.balanced:
+                scores -= self.prices
             if shortlist:
                 values, idx = scores.topk(width, dim=1)
                 sims[s:s + len(x)] = values + self.prices[idx]
@@ -126,14 +134,28 @@ class SphericalKMeans:
             sums[empty] = self.centers[empty]
         self.centers = normalize(sums, dim=1)
 
-    def fit(self, train: np.ndarray, calibration: np.ndarray):
-        """15 plain Lloyd updates, six priced updates, then fresh calibration."""
-        for sample in (train, calibration):
+    def fit(self, train: np.ndarray, calibration: np.ndarray | None = None):
+        """Run 15 spherical Lloyd updates.
+
+        Passing a second sample enables balancing for compatibility with 0.4.
+        Explicit balanced=True requires that sample and adds six priced updates
+        and calibration. Explicit balanced=False accepts only the training set.
+        """
+        balanced = self._balance_option
+        if balanced is None:
+            balanced = calibration is not None
+        if balanced and calibration is None:
+            raise ValueError("balanced=True requires a separate calibration sample")
+        if not balanced and calibration is not None:
+            raise ValueError("Remove calibration or set balanced=True")
+        samples = (train, calibration) if balanced else (train,)
+        for sample in samples:
             if len(sample) < 200 * self.k:
                 raise ValueError(f"Each sample must have at least {200 * self.k:,} rows")
             _check_packed(sample)
-        if np.shares_memory(train, calibration):
+        if balanced and np.shares_memory(train, calibration):
             raise ValueError("Fit and calibration require disjoint samples")
+        self.balanced = balanced
         rng = np.random.default_rng(self.seed)
         rows = np.sort(rng.choice(len(train), self.k, replace=False))
         self.centers = _unit(train[rows], self.device)
@@ -144,6 +166,8 @@ class SphericalKMeans:
                 self._update(train, ids[:, 0].long(), rng)
                 if self.verbose:
                     print(f"Lloyd {i + 1}/15", flush=True)
+            if not balanced:
+                return self
             bounds = _bounds(len(train), self.k)
             for i in range(6):
                 ids, sims = self._scan(train, shortlist=True)
@@ -156,11 +180,11 @@ class SphericalKMeans:
             bounds = _bounds(len(calibration), self.k, 0.65, 1.35)
             for i in range(5):
                 ids, sims = self._scan(calibration, shortlist=True)
-                self.prices, balanced = _ascent(ids, sims, self.prices, bounds, 200)
+                self.prices, converged = _ascent(ids, sims, self.prices, bounds, 200)
                 del ids, sims
                 if self.verbose:
                     print(f"Calibration {i + 1}/5", flush=True)
-                if balanced:
+                if converged:
                     break
         return self
 
@@ -177,12 +201,20 @@ class SphericalKMeans:
     def save(self, path: str | Path):
         """Store the actual float32 scoring parameters, independent of device."""
         with open(path, "wb") as f:
-            np.savez(f, centers=self.centers.cpu().numpy(), prices=self.prices.cpu().numpy())
+            np.savez(
+                f,
+                centers=self.centers.cpu().numpy(),
+                prices=self.prices.cpu().numpy(),
+                balanced=self.balanced,
+            )
 
     @classmethod
     def load(cls, path: str | Path, *, device="auto"):
         with np.load(path) as params:
-            model = cls(len(params["prices"]), device=device)
+            # Legacy models always ran repair, even if all prices were zero.
+            model = cls(
+                len(params["prices"]), device=device, balanced=bool(params.get("balanced", True))
+            )
             model.centers = torch.as_tensor(params["centers"], device=model.device)
             model.prices = torch.as_tensor(params["prices"], device=model.device)
         return model
