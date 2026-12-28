@@ -18,6 +18,9 @@ Chelombus implements the "Nested TMAP" framework for visualizing billion-sized m
 SMILES → MQN Fingerprints → PQ Encoding → PQk-means Clustering → Nested TMAPs
 ```
 
+For substructure clustering, the [optional ECFP4 pipeline](scripts/pipeline/README.md#optional-ecfp4-clustering)
+uses spherical k-means and enforces cluster size bounds. MQN and PQKMeans remain the default.
+
 **Key Features**:
 - **Scalability**: Stream billions of molecules without loading everything into memory
 - **Efficiency**: Compress 42-dimensional MQN vectors to 6-byte PQ codes (28x compression)

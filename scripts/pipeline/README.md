@@ -95,6 +95,39 @@ want to run them one at a time or change something.
 
 ---
 
+### Optional ECFP4 clustering
+
+Leave `run_all.sh` unchanged for MQN + PQKMeans. For the ECFP4 option, install
+`pip install -e '.[ecfp]'` in the compute environment and use a fresh output
+directory. Run this command **instead of steps 1, 2 and 4**.
+
+```bash
+$PQ scripts/pipeline/ecfp.py --input all_molecules.smi --output OUT \
+    --n-clusters 1000 --device auto --workers 12
+```
+
+Use `--smiles-col 1 --id-col 0` for ID-first files. Continue with steps **3, 5
+and 6** below. The script writes `OUT/models/ecfp.npz`, the usual Parquet files
+in `OUT/labels`, and `OUT/representatives.csv`. To repeat assignment without
+training, replace `--n-clusters 1000` with `--model OUT/models/ecfp.npz`.
+Assignment restarts from the beginning.
+
+- Workers compute binary RDKit Morgan fingerprints (radius 2, 2048 bits,
+  RDKit defaults) directly from SMILES. Invalid rows and their IDs are dropped.
+- The script counts rows, then draws two disjoint uniform samples across all
+  files. Each needs at least 200 valid rows per center. Use `--fit-rows` to
+  increase **each** split. K = 100,000 needs 20M rows per split. Allow about
+  22 GB of host RAM for sampling at this K.
+- Spherical k-means fits unit vectors, then learns cluster prices and calibrates
+  them on the second sample. The model stores FP32 centers and prices. CUDA
+  uses TF32 where available. Use `--device cpu` for small inputs.
+- Assignment maximizes cosine minus price. The script stages IDs, SMILES and
+  int32 labels, regenerating fingerprints for repair as needed. A deficit can
+  require another pass over donors. It checks the final counts against
+  [0.5, 1.5] times the mean, rounded outward, before publishing the Parquet files.
+- The representative is the final member with highest cosine to its center.
+  The primary layout still uses MQN and the secondary maps use Morgan/Jaccard.
+
 ## 4. The steps, one by one
 
 There are 6 steps. The first two are the heavy ones (they use the GPU).
