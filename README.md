@@ -1,7 +1,7 @@
 # Chelombus
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Version](https://img.shields.io/badge/version-0.2.2-blue)](https://github.com/afloresep/chelombus)
+[![PyPI](https://img.shields.io/pypi/v/chelombus)](https://pypi.org/project/chelombus/)
 [![Python](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
 
 **Billion-scale molecular clustering and visualization on commodity hardware.**
@@ -12,7 +12,7 @@ Chelombus enables interactive exploration of ultra-large chemical datasets (up t
 
 ## Build a Nested TMAP2
 
-Already have clusters? All you need is a pandas DataFrame with `smiles` and `cluster_id` columns. Chelombus preserves your assignments and uses the `id` column if present. Install this checkout once with `python -m pip install -e .`.
+Already have clusters? All you need is a pandas DataFrame with `smiles` and `cluster_id` columns. Chelombus preserves your assignments and uses the `id` column if present. Install with `pip install chelombus` (Python 3.11 or later).
 
 ```python
 from chelombus import NestedTMAP
@@ -26,10 +26,10 @@ In Jupyter, `show()` embeds an interactive map. Publish the entire `website/` fo
 
 | Start with | Open |
 | --- | --- |
-| An assigned DataFrame | [Run the notebook with 32 molecules](examples/tutorial.ipynb) |
-| Unordered Parquet files | [Run a small example and scale it up](examples/enamine_1B_clustering.ipynb) |
-| Custom columns, TMAP settings or checkpoints | [Nested TMAP2 guide](docs/nested-tmap.md) |
-| Raw SMILES without assignments | [Train, assign and build a site](scripts/pipeline/README.md) |
+| An assigned DataFrame | [Run the notebook with 32 molecules](https://github.com/afloresep/Chelombus/blob/v0.3.0/examples/tutorial.ipynb) |
+| Unordered Parquet files | [Run a small example and scale it up](https://github.com/afloresep/Chelombus/blob/v0.3.0/examples/enamine_1B_clustering.ipynb) |
+| Custom columns, TMAP settings or checkpoints | [Nested TMAP2 guide](https://github.com/afloresep/Chelombus/blob/v0.3.0/docs/nested-tmap.md) |
+| Raw SMILES without assignments | [Train, assign and build a site](https://github.com/afloresep/Chelombus/blob/v0.3.0/scripts/pipeline/README.md) |
 
 For a directory of assigned Parquet files, run one command. Repeat it to resume a build.
 
@@ -39,15 +39,15 @@ chelombus build-atlas labels/ website/
 
 ## Installation
 
-Choose the command that matches your workflow and run it from the repository root with Python 3.11 or later. These instructions use the current checkout. Older releases on PyPI may lack `NestedTMAP`.
+Install [Chelombus from PyPI](https://pypi.org/project/chelombus/). Nested maps require Chelombus 0.3.0 or later. To upgrade an existing installation, run `pip install -U chelombus`.
 
 ```bash
-python -m pip install -e .                         # Build and export maps
-python -m pip install -e '.[notebook]'             # Add a Jupyter kernel
-python -m pip install -e '.[notebook,clustering]'  # Also train PQ models
+pip install chelombus                 # Build and export maps
+pip install 'chelombus[notebook]'     # Add a Jupyter kernel
+pip install 'chelombus[clustering]'   # Train PQ models
 ```
 
-For existing PQ pipelines, install the `clustering` extra to keep `pqkmeans` available. The [installation guide](docs/getting-started.md) covers GPU setup and single-map utilities.
+For existing PQ pipelines, install the `clustering` extra to keep `pqkmeans` available. The [installation guide](https://github.com/afloresep/Chelombus/blob/v0.3.0/docs/getting-started.md) covers GPU setup and single-map utilities.
 
 ## GPU Acceleration
 
@@ -105,7 +105,7 @@ chelombus/
 └── tests/                # Unit tests
 ```
 
-> **Want to run the whole thing end-to-end?** See **[`scripts/pipeline/`](scripts/pipeline/README.md)**.
+> **Want to run the whole thing end-to-end?** See **[`scripts/pipeline/`](https://github.com/afloresep/Chelombus/blob/v0.3.0/scripts/pipeline/README.md)**.
 > It is a self-contained, numbered, copy-paste example that takes a plain SMILES
 > file all the way to a browsable nested-TMAP website, with a one-command driver
 > (`run_all.sh`) and a plain-English README.
@@ -185,7 +185,7 @@ Contributions are welcome! Please:
 
 ## License
 
-MIT License. See [LICENSE](LICENSE) for details.
+MIT License. See [LICENSE](https://github.com/afloresep/Chelombus/blob/v0.3.0/LICENSE) for details.
 
 ## Acknowledgments
 

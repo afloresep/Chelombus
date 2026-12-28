@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "chelombus"
-version = "0.2.2"
+version = "0.3.0"
 description = "Billion-scale molecular clustering and visualization using Product Quantization and nested TMAPs."
 readme = "README.md"
 license = {text = "MIT"}
@@ -29,7 +29,8 @@ dependencies = [
   "rdkit>=2022.03",
   "tqdm>=4.60.0",
   "scikit-learn>=1.0.0",
-  "tmap2>=0.2.0",
+  "tmap2>=0.3.1",
+  "jinja2>=3.0",
   "pyarrow>=10.0.0",
   "duckdb>=1.4.0",
   "joblib>=1.4",

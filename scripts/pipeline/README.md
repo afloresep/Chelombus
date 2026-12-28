@@ -57,16 +57,13 @@ machine they were kept in two separate conda environments:
 | Half | What it does | Packages it needs |
 |------|--------------|-------------------|
 | compute | clustering on the GPU | `chelombus[clustering]`, `pqkmeans`, `torch`+CUDA, `rdkit`, `pyarrow`, `duckdb` |
-| viz | drawing the maps | `tmap2` (run `pip install tmap2`), `rdkit`, `duckdb`, `pandas` |
+| viz | drawing the maps | `chelombus` (includes TMAP2, RDKit, DuckDB and pandas) |
 
-The maps need the **`tmap2`** package. Install it with:
+Install the visualization package in the second environment.
 
 ```bash
-pip install tmap2
+pip install chelombus
 ```
-
-(There is an old package called `tmap` — that is a different, older one. Use
-`tmap2`.)
 
 In the commands below we use two python paths, one per environment:
 
@@ -137,7 +134,7 @@ $PQ scripts/pipeline/02_assign_clusters.py \
 
 ### Step 3. Build the static TMAP2 atlas
 
-Install this checkout in the visualization environment with `python -m pip install -e .`. From the checkout the equivalent module invocation is
+Install Chelombus in the visualization environment with `pip install chelombus`. From the checkout the equivalent module invocation is
 
 ```bash
 $TM -m chelombus._atlas.cli build-atlas OUT/labels OUT/atlas

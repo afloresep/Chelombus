@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-12-28
+
+### Added
+- `NestedTMAP` accepts assigned DataFrames and Parquet files, displays a local preview and exports a static TMAP2 site.
+- `chelombus build-atlas` builds the overview and complete cluster maps with resumable checkpoints.
+- Two notebooks demonstrate the API with a small set of assigned molecules.
+
+### Changed
+- Install `chelombus[clustering]` for PQ training. The default installation can build maps without compiling `pqkmeans`.
+- Install `chelombus[notebook]` if your environment needs a Jupyter kernel.
+- Improved streaming, sampling and handling of invalid SMILES in the existing pipeline.
+
 ## [0.2.2] - 2026-04-08
 
 ### Added

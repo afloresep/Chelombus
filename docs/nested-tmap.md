@@ -4,7 +4,7 @@ Start here if each molecule already has a cluster. Chelombus keeps those assignm
 
 ## Try it with 128 molecules
 
-From the repository root install this checkout with `python -m pip install -e '.[notebook]'`. Use that environment as your Jupyter kernel. The [DataFrame tutorial](https://github.com/afloresep/Chelombus/blob/master/examples/tutorial.ipynb) and [Parquet tutorial](https://github.com/afloresep/Chelombus/blob/master/examples/enamine_1B_clustering.ipynb) use real assignments from the Enamine 1B run. Large training runs are opt-in.
+Install Chelombus and a Jupyter kernel with `pip install 'chelombus[notebook]'`. Use that environment as your Jupyter kernel. The [DataFrame tutorial](https://github.com/afloresep/Chelombus/blob/v0.3.0/examples/tutorial.ipynb) and [Parquet tutorial](https://github.com/afloresep/Chelombus/blob/v0.3.0/examples/enamine_1B_clustering.ipynb) use real assignments from the Enamine 1B run. Large training runs are opt-in.
 
 ```python
 import pandas as pd

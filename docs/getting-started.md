@@ -2,13 +2,13 @@
 
 ## Installation
 
-Use Python 3.11 or later. Run the command that matches your task from the repository root. These instructions target the current checkout.
+Use Python 3.11 or later. Install [Chelombus from PyPI](https://pypi.org/project/chelombus/). For an existing installation, run `pip install -U chelombus` to get the nested map API introduced in 0.3.0.
 
 | Task | Install |
 | --- | --- |
-| Map existing clusters | `python -m pip install -e .` |
-| Run the example notebooks | `python -m pip install -e '.[notebook]'` |
-| Train PQ models too | `python -m pip install -e '.[clustering,notebook]'` |
+| Map existing clusters | `pip install chelombus` |
+| Run the example notebooks | `pip install 'chelombus[notebook]'` |
+| Train PQ models too | `pip install 'chelombus[clustering,notebook]'` |
 
 If you already have assigned rows, follow [Build a Nested TMAP2](nested-tmap.md). You can skip all training steps below.
 
@@ -16,7 +16,7 @@ If you already have assigned rows, follow [Build a Nested TMAP2](nested-tmap.md)
 
 The `clustering` extra provides `pqkmeans`, which requires a supported native build. The original clustering pipeline was tested on Linux x86_64. For the optional GPU path, install PyTorch and Triton for your CUDA environment.
 
-The [tutorial notebook](https://github.com/afloresep/Chelombus/blob/master/examples/tutorial.ipynb) demonstrates training on a small sample and keeping IDs aligned when parsing fails. To build a website after prediction, add the labels to the corresponding valid rows.
+The [tutorial notebook](https://github.com/afloresep/Chelombus/blob/v0.3.0/examples/tutorial.ipynb) demonstrates training on a small sample and keeping IDs aligned when parsing fails. To build a website after prediction, add the labels to the corresponding valid rows.
 
 ```python
 from chelombus import NestedTMAP
