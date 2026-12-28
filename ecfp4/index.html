@@ -371,10 +371,43 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#input-output-and-model-reuse" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Input, output and model reuse
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#python-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Python API
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#what-goes-into-the-map" class="md-nav__link">
     <span class="md-ellipsis">
       
         What goes into the map?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#choosing-between-the-two-modes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Choosing between the two modes
       
     </span>
   </a>
@@ -546,10 +579,43 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#input-output-and-model-reuse" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Input, output and model reuse
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#python-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Python API
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#what-goes-into-the-map" class="md-nav__link">
     <span class="md-ellipsis">
       
         What goes into the map?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#choosing-between-the-two-modes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Choosing between the two modes
       
     </span>
   </a>
@@ -577,9 +643,12 @@
 
 
 <h1 id="from-smiles-to-a-nested-map-with-ecfp4">From SMILES to a nested map with ECFP4<a class="headerlink" href="#from-smiles-to-a-nested-map-with-ecfp4" title="Permanent link">&para;</a></h1>
-<p>Start here if your molecules have no cluster IDs. For existing assignments, go straight to <a href="../nested-tmap/">Nested TMAP2</a>. Chelombus 0.4.0 adds an optional CPU or CUDA pipeline. The original MQN and PQ workflow stays available.</p>
+<p>Start here if your molecules have no cluster IDs. For existing assignments, go straight to <a href="../nested-tmap/">Nested TMAP2</a>. The ECFP4 pipeline runs on CPU or CUDA. By default it assigns each molecule to the centre with the highest cosine similarity. Use <code>--balanced</code> when you need predictable sizes for individual maps.</p>
+<blockquote>
+<p>Upgrading from 0.4.0? New fits in 0.5.0 use one training sample. Add <code>--balanced</code> to keep the earlier size constraints. Existing models keep their original mode.</p>
+</blockquote>
 <h2 id="try-a-small-run">Try a small run<a class="headerlink" href="#try-a-small-run" title="Permanent link">&para;</a></h2>
-<p>Use Python 3.11 or later and a plain text file called <code>molecules.smi</code> with one SMILES per line, no header and at least 1,200 valid molecules for this example. Use a new output directory. Download <a href="https://raw.githubusercontent.com/afloresep/Chelombus/v0.4.0/examples/molecules.smi">1,200 distinct example SMILES</a> sampled from the Enamine REAL tutorial to run the commands unchanged.</p>
+<p>Use Python 3.11 or later and a plain text file called <code>molecules.smi</code> with one SMILES per line, no header and at least 600 valid molecules for this example (1,200 with balancing). Use a new output directory. Download <a href="https://raw.githubusercontent.com/afloresep/Chelombus/v0.5.0/examples/molecules.smi">1,200 distinct example SMILES</a> sampled from the Enamine REAL tutorial to run the commands unchanged.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-U<span class="w"> </span><span class="s1">'chelombus[ecfp]'</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>chelombus<span class="w"> </span>cluster-ecfp4<span class="w"> </span>--input<span class="w"> </span>molecules.smi<span class="w"> </span>--output<span class="w"> </span>run<span class="w"> </span>-k<span class="w"> </span><span class="m">3</span><span class="w"> </span>--atlas
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>python<span class="w"> </span>-m<span class="w"> </span>http.server<span class="w"> </span><span class="m">8000</span><span class="w"> </span>--bind<span class="w"> </span><span class="m">127</span>.0.0.1<span class="w"> </span>--directory<span class="w"> </span>run/atlas
@@ -589,16 +658,92 @@
 <p>Use the library size divided by your target mean cluster size as a starting point. For 100 million molecules and a mean of 10,000 members, use the following command.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>chelombus<span class="w"> </span>cluster-ecfp4<span class="w"> </span>--input<span class="w"> </span>molecules.smi<span class="w"> </span>--output<span class="w"> </span>library<span class="w"> </span>-k<span class="w"> </span><span class="m">10000</span><span class="w"> </span>--atlas
 </code></pre></div>
-<p>Training and calibration each need at least 200 valid sampled rows per centre. Allow at least 400 times K valid rows overall, with extra headroom for invalid SMILES. Set <code>--fit-rows</code> to increase each sample. For K = 100,000, allow about 22 GB of host memory for sampling alone.</p>
+<table>
+<thead>
+<tr>
+<th>Training mode</th>
+<th style="text-align: right;">Minimum valid rows for K centres</th>
+<th style="text-align: right;">K = 10,000</th>
+<th>Assignment</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Default</td>
+<td style="text-align: right;">200 × K</td>
+<td style="text-align: right;">2 million</td>
+<td>Nearest centre, one pass after fitting</td>
+</tr>
+<tr>
+<td><code>--balanced</code></td>
+<td style="text-align: right;">400 × K</td>
+<td style="text-align: right;">4 million</td>
+<td>Learned penalties, calibration and size repair</td>
+</tr>
+</tbody>
+</table>
+<p>The default can leave some centres empty. Each occupied cluster gets a representative. To limit the largest map, train in a fresh directory with the flag.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>chelombus<span class="w"> </span>cluster-ecfp4<span class="w"> </span>--input<span class="w"> </span>molecules.smi<span class="w"> </span>--output<span class="w"> </span>bounded<span class="w"> </span>-k<span class="w"> </span><span class="m">10000</span><span class="w"> </span>--balanced<span class="w"> </span>--atlas
+</code></pre></div>
+<p>Balanced runs use a separate calibration sample. Final sizes fall between half and 1.5 times the mean, rounded outwards for large libraries. Repair may need to regenerate fingerprints for donor molecules.</p>
+<p>Set <code>--fit-rows</code> to increase the number of rows per sample. For K = 100,000, one sample of 20M packed fingerprints occupies 5.12 GB. Sampling also allocates temporary arrays and indices. Allow extra input for invalid SMILES.</p>
+<h2 id="input-output-and-model-reuse">Input, output and model reuse<a class="headerlink" href="#input-output-and-model-reuse" title="Permanent link">&para;</a></h2>
 <ul>
 <li>With ID first and SMILES second, add <code>--id-col 0 --smiles-col 1</code>. The input can also be a folder or quoted glob. Invalid SMILES and their corresponding IDs are skipped.</li>
 <li>Use <code>--device cpu</code> to force CPU or <code>--device gpu</code> to require CUDA. The default is automatic. Set <code>--workers</code> for fingerprint generation and <code>--jobs</code> for independent layout jobs.</li>
 <li>Omit <code>--atlas</code> for clustering only. If layout generation stops after assignment, resume with <code>chelombus build-atlas library/labels library/atlas</code>.</li>
-<li>Reuse a model in a fresh directory with <code>chelombus cluster-ecfp4 --input next.smi --model library/models/ecfp.npz --output next-run --atlas</code>. Assignment starts from scratch and balancing applies to the new dataset.</li>
+<li>Reuse a model in a fresh directory with <code>chelombus cluster-ecfp4 --input next.smi --model library/models/ecfp.npz --output next-run --atlas</code>. The saved model determines the assignment mode. Omit <code>--balanced</code> and <code>--fit-rows</code> when loading it. Models from 0.4.0 retain their size constraints, including models with all-zero prices.</li>
 </ul>
+<h2 id="python-api">Python API<a class="headerlink" href="#python-api" title="Permanent link">&para;</a></h2>
+<p>For precomputed fingerprints, pass a NumPy <code>uint8</code> array with 256 bytes per molecule in NumPy packbits order. The default fit takes one sample.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">chelombus</span><span class="w"> </span><span class="kn">import</span> <span class="n">SphericalKMeans</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">model</span> <span class="o">=</span> <span class="n">SphericalKMeans</span><span class="p">(</span><span class="n">k</span><span class="o">=</span><span class="mi">10_000</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">train</span><span class="p">)</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="n">labels</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">fingerprints</span><span class="p">)</span>
+</code></pre></div>
+<p>To enforce size bounds, fit on disjoint samples and repair the complete label vector once. For this in-memory example, <code>fingerprints</code> contains the full library.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">model</span> <span class="o">=</span> <span class="n">SphericalKMeans</span><span class="p">(</span><span class="n">k</span><span class="o">=</span><span class="mi">10_000</span><span class="p">,</span> <span class="n">balanced</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">train</span><span class="p">,</span> <span class="n">calibration</span><span class="p">)</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">labels</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">fingerprints</span><span class="p">)</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">sizes</span><span class="p">,</span> <span class="n">representatives</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">repair</span><span class="p">(</span><span class="n">labels</span><span class="p">,</span> <span class="n">fingerprints</span><span class="o">.</span><span class="fm">__getitem__</span><span class="p">)</span>
+</code></pre></div>
+<p>The 0.4 call <code>SphericalKMeans(k).fit(train, calibration)</code> keeps its balanced behaviour. The CLI handles repair automatically in balanced mode.</p>
 <h2 id="what-goes-into-the-map">What goes into the map?<a class="headerlink" href="#what-goes-into-the-map" title="Permanent link">&para;</a></h2>
-<p>Chelombus computes 2,048-bit binary Morgan fingerprints at radius 2. Spherical k-means uses cosine similarity and a learned penalty for crowded clusters. After assignment, the pipeline adjusts sizes to within 0.5 to 1.5 times the mean, rounded outwards. The Parquet files in <code>labels/</code> contain the final IDs, SMILES and cluster assignments.</p>
+<p>Chelombus computes 2,048-bit binary Morgan fingerprints at radius 2. The Parquet files in <code>labels/</code> contain the final IDs, SMILES and cluster assignments.</p>
 <p>The separate <code>representatives.csv</code> lists the member closest to each centre by cosine similarity. NestedTMAP takes the assignments from Parquet and selects its own representatives using MQN. Its overview uses MQN and each detailed layout uses Morgan fingerprints and Jaccard distance. The browser loads binary data for the cluster you enter. Publish the entire <code>atlas/</code> directory, including its single HTML page.</p>
+<h2 id="choosing-between-the-two-modes">Choosing between the two modes<a class="headerlink" href="#choosing-between-the-two-modes" title="Permanent link">&para;</a></h2>
+<p>On 955,765,611 Enamine REAL rows, the default kept more of each query's closest neighbours in the same cluster. The balanced run limited the size of the largest download. With 100,000 centres, both runs populated all 100,000 clusters.</p>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th style="text-align: right;">Top 10 retained</th>
+<th style="text-align: right;">Median size</th>
+<th style="text-align: right;">99th percentile</th>
+<th style="text-align: right;">Largest cluster</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nearest centre</td>
+<td style="text-align: right;">63.55%</td>
+<td style="text-align: right;">8,814</td>
+<td style="text-align: right;">24,505</td>
+<td style="text-align: right;">59,471</td>
+</tr>
+<tr>
+<td>Balanced</td>
+<td style="text-align: right;">61.64%</td>
+<td style="text-align: right;">9,441</td>
+<td style="text-align: right;">14,217</td>
+<td style="text-align: right;">14,337</td>
+</tr>
+</tbody>
+</table>
+<p>Both models used the same 20 million training rows. The balanced model used another 20 million for calibration. For 3,000 random queries, we found the ten nearest neighbours by exact binary ECFP4 Tanimoto similarity across all 955,765,611 rows, excluding the query itself. We then measured the fraction assigned to the query's cluster. The paired difference was 1.91 percentage points (95% bootstrap interval over queries, 1.26 to 2.56). These results describe one library and one seed.</p>
+<p>Only three of the 100,000 unconstrained clusters exceeded 50,000 members. We built the largest cluster as a complete secondary TMAP on the test workstation. Feature calculation, layout and binary export took 30.8 seconds. The compressed file was 2.50 MB and contained 59,471 distinct positions. This measures one cluster. Loading time in a browser depends on the network and device.</p>
+<p>The benchmark replayed the balanced sampler to use identical training rows. The CLI draws one sample by default, so reusing a seed across the two modes can produce different training sets. The public 9.6 billion record map still uses its original assignments.</p>
+<p><img alt="Top-ten retention and cluster size in the 100M and 955.8M experiments" src="../assets/ecfp4-benchmark.png" /></p>
+<p>The 100M experiment used the first 100 million records from an ordered collection and a separate set of 3,000 queries. With 10,000 centres, the new fit retained 68.11% of the ten closest neighbours and took 4 min 21 s. Balancing retained 65.43% and took 5 min 13 s. Both timings include fitting, assignment and tracking representatives on an RTX 4090 with fingerprints and training samples ready. The balanced time includes calibration and repair. These were single runs under different loads. The 955.8M runs used different fingerprint caching and output paths, so the figure omits a timing comparison at that scale.</p>
 
 
 

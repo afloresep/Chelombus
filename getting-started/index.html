@@ -744,7 +744,7 @@
 </thead>
 <tbody>
 <tr>
-<td>Cluster raw SMILES with ECFP4 (0.4.0+)</td>
+<td>Cluster raw SMILES with ECFP4 (0.5.0+)</td>
 <td><code>pip install -U 'chelombus[ecfp]'</code></td>
 </tr>
 <tr>
@@ -765,7 +765,7 @@
 <h2 id="cluster-raw-molecules">Cluster raw molecules<a class="headerlink" href="#cluster-raw-molecules" title="Permanent link">&para;</a></h2>
 <p>For ECFP4, follow <a href="../ecfp4/">SMILES to a website</a>. The instructions below cover the original MQN and PQ workflow.</p>
 <p>The <code>clustering</code> extra provides <code>pqkmeans</code>, which requires a supported native build. The original clustering pipeline was tested on Linux x86_64. For the optional GPU path, install PyTorch and Triton for your CUDA environment.</p>
-<p>The <a href="https://github.com/afloresep/Chelombus/blob/v0.4.0/examples/tutorial.ipynb">tutorial notebook</a> demonstrates training on a small sample and keeping IDs aligned when parsing fails. To build a website after prediction, add the labels to the corresponding valid rows.</p>
+<p>The <a href="https://github.com/afloresep/Chelombus/blob/v0.5.0/examples/tutorial.ipynb">tutorial notebook</a> demonstrates training on a small sample and keeping IDs aligned when parsing fails. To build a website after prediction, add the labels to the corresponding valid rows.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">chelombus</span><span class="w"> </span><span class="kn">import</span> <span class="n">NestedTMAP</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">assigned</span> <span class="o">=</span> <span class="n">valid_molecules</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">cluster_id</span><span class="o">=</span><span class="n">labels</span><span class="p">)</span>
