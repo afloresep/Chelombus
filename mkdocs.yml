@@ -49,6 +49,7 @@ plugins:
 
 nav:
   - Home: index.md
+  - Cluster with ECFP4: ecfp4.md
   - Nested TMAP2: nested-tmap.md
   - Getting Started: getting-started.md
   - Choosing k: choosing-k.md

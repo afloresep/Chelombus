@@ -6,7 +6,7 @@
 
 **Billion-scale molecular clustering and visualization on commodity hardware.**
 
-Chelombus enables interactive exploration of ultra-large chemical datasets (up to billions of molecules) using Product Quantization and nested TMAPs. Process the entire Enamine REAL database (9.6B molecules) on a single workstation.
+Chelombus enables interactive exploration of ultra-large chemical datasets (up to billions of molecules) with ECFP4 or product quantization and nested TMAPs. Process the entire Enamine REAL database (9.6B molecules) on a single workstation.
 
 **Live Demo**: [https://chelombus.gdb.tools](https://chelombus.gdb.tools)
 
@@ -26,10 +26,10 @@ In Jupyter, `show()` embeds an interactive map. Publish the entire `website/` fo
 
 | Start with | Open |
 | --- | --- |
-| An assigned DataFrame | [Run the notebook with 32 molecules](https://github.com/afloresep/Chelombus/blob/v0.3.0/examples/tutorial.ipynb) |
-| Unordered Parquet files | [Run a small example and scale it up](https://github.com/afloresep/Chelombus/blob/v0.3.0/examples/enamine_1B_clustering.ipynb) |
-| Custom columns, TMAP settings or checkpoints | [Nested TMAP2 guide](https://github.com/afloresep/Chelombus/blob/v0.3.0/docs/nested-tmap.md) |
-| Raw SMILES without assignments | [Train, assign and build a site](https://github.com/afloresep/Chelombus/blob/v0.3.0/scripts/pipeline/README.md) |
+| An assigned DataFrame | [Run the notebook with 32 molecules](https://github.com/afloresep/Chelombus/blob/v0.4.0/examples/tutorial.ipynb) |
+| Unordered Parquet files | [Run a small example and scale it up](https://github.com/afloresep/Chelombus/blob/v0.4.0/examples/enamine_1B_clustering.ipynb) |
+| Custom columns, TMAP settings or checkpoints | [Nested TMAP2 guide](https://github.com/afloresep/Chelombus/blob/v0.4.0/docs/nested-tmap.md) |
+| Raw SMILES without assignments | [Train, assign and build a site](https://github.com/afloresep/Chelombus/blob/v0.4.0/scripts/pipeline/README.md) |
 
 For a directory of assigned Parquet files, run one command. Repeat it to resume a build.
 
@@ -39,14 +39,14 @@ chelombus build-atlas labels/ website/
 
 ### Start with raw SMILES
 
-The development version includes optional ECFP4 clustering. From a checkout of this repository, install the extra once. Then train, assign and build the website with one command.
+Chelombus 0.4.0 adds balanced ECFP4 clustering on CPU or CUDA. Install the extra once, then train, assign and export a website from a text file with one SMILES per line.
 
 ```bash
-python -m pip install -e '.[ecfp]'
+python -m pip install -U 'chelombus[ecfp]'
 chelombus cluster-ecfp4 --input molecules.smi --output run -k 10000 --atlas
 ```
 
-Use a new output directory. Training needs at least 400 valid molecules per cluster across two samples (4 million for this example). Open the site in `run/atlas/` through a static web server, or use the assignments in `run/labels/` directly. [Input columns, model reuse and resource requirements](scripts/pipeline/README.md#optional-ecfp4-clustering).
+Use a new output directory. Training needs at least 400 valid molecules per cluster across two samples (4 million for this example). Open the site in `run/atlas/` through a static web server, or use the assignments in `run/labels/` directly. [Input columns, model reuse and resource requirements](https://github.com/afloresep/Chelombus/blob/v0.4.0/docs/ecfp4.md).
 
 ## Installation
 
@@ -58,7 +58,7 @@ pip install 'chelombus[notebook]'     # Add a Jupyter kernel
 pip install 'chelombus[clustering]'   # Train PQ models
 ```
 
-For existing PQ pipelines, install the `clustering` extra to keep `pqkmeans` available. The [installation guide](https://github.com/afloresep/Chelombus/blob/v0.3.0/docs/getting-started.md) covers GPU setup and single-map utilities.
+For existing PQ pipelines, install the `clustering` extra to keep `pqkmeans` available. The [installation guide](https://github.com/afloresep/Chelombus/blob/v0.4.0/docs/getting-started.md) covers GPU setup and single-map utilities.
 
 ## GPU Acceleration
 
@@ -116,7 +116,7 @@ chelombus/
 └── tests/                # Unit tests
 ```
 
-> **Want to run the whole thing end-to-end?** See **[`scripts/pipeline/`](https://github.com/afloresep/Chelombus/blob/v0.3.0/scripts/pipeline/README.md)**.
+> **Want to run the whole thing end-to-end?** See **[`scripts/pipeline/`](https://github.com/afloresep/Chelombus/blob/v0.4.0/scripts/pipeline/README.md)**.
 > It is a self-contained, numbered, copy-paste example that takes a plain SMILES
 > file all the way to a browsable nested-TMAP website, with a one-command driver
 > (`run_all.sh`) and a plain-English README.
@@ -196,7 +196,7 @@ Contributions are welcome! Please:
 
 ## License
 
-MIT License. See [LICENSE](https://github.com/afloresep/Chelombus/blob/v0.3.0/LICENSE) for details.
+MIT License. See [LICENSE](https://github.com/afloresep/Chelombus/blob/v0.4.0/LICENSE) for details.
 
 ## Acknowledgments
 

@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "chelombus"
-version = "0.3.0"
-description = "Billion-scale molecular clustering and visualization using Product Quantization and nested TMAPs."
+version = "0.4.0"
+description = "Billion-scale molecular clustering and visualization with ECFP4 or product quantization and nested TMAPs."
 readme = "README.md"
 license = {text = "MIT"}
 authors = [

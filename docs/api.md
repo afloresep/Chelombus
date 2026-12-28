@@ -8,6 +8,14 @@ See the [worked examples](nested-tmap.md) for DataFrame and Parquet inputs.
     options:
       members: [fit, show, write_static, close]
 
+## Balanced ECFP4 clustering
+
+See the [command-line guide](ecfp4.md) for streaming assignment and map export.
+
+::: chelombus.clustering.spherical.SphericalKMeans
+    options:
+      members: [fit, predict, save, load, repair]
+
 ## Core Classes
 
 ### DataStreamer

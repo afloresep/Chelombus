@@ -6,6 +6,7 @@ Use Python 3.11 or later. Install [Chelombus from PyPI](https://pypi.org/project
 
 | Task | Install |
 | --- | --- |
+| Cluster raw SMILES with ECFP4 (0.4.0+) | `pip install -U 'chelombus[ecfp]'` |
 | Map existing clusters | `pip install chelombus` |
 | Run the example notebooks | `pip install 'chelombus[notebook]'` |
 | Train PQ models too | `pip install 'chelombus[clustering,notebook]'` |
@@ -14,9 +15,11 @@ If you already have assigned rows, follow [Build a Nested TMAP2](nested-tmap.md)
 
 ## Cluster raw molecules
 
+For ECFP4, follow [SMILES to a website](ecfp4.md). The instructions below cover the original MQN and PQ workflow.
+
 The `clustering` extra provides `pqkmeans`, which requires a supported native build. The original clustering pipeline was tested on Linux x86_64. For the optional GPU path, install PyTorch and Triton for your CUDA environment.
 
-The [tutorial notebook](https://github.com/afloresep/Chelombus/blob/v0.3.0/examples/tutorial.ipynb) demonstrates training on a small sample and keeping IDs aligned when parsing fails. To build a website after prediction, add the labels to the corresponding valid rows.
+The [tutorial notebook](https://github.com/afloresep/Chelombus/blob/v0.4.0/examples/tutorial.ipynb) demonstrates training on a small sample and keeping IDs aligned when parsing fails. To build a website after prediction, add the labels to the corresponding valid rows.
 
 ```python
 from chelombus import NestedTMAP

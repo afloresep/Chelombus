@@ -95,10 +95,10 @@ want to run them one at a time or change something.
 ### Optional ECFP4 clustering
 
 To cluster raw SMILES with ECFP4 and publish a Nested TMAP2, install the
-development checkout in one environment. The existing MQN pipeline is unchanged.
+PyPI extra in your Python environment. The existing MQN pipeline is unchanged.
 
 ```bash
-python -m pip install -e '.[ecfp]'
+python -m pip install -U 'chelombus[ecfp]'
 chelombus cluster-ecfp4 --input all_molecules.smi --output OUT -k 1000 --atlas
 ```
 

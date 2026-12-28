@@ -1,7 +1,7 @@
 """Chelombus: Billion-scale molecular clustering and visualization.
 
 This package provides tools for clustering and visualizing ultra-large
-molecular datasets using Product Quantization and nested TMAPs.
+molecular datasets with ECFP4 or product quantization and nested TMAPs.
 """
 
 from .streamer.data_streamer import DataStreamer
@@ -61,7 +61,7 @@ except ImportError:
     query_clusters_batch = _cluster_io_not_available
     sample_from_cluster = _cluster_io_not_available
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 __all__ = [
     # Core classes
     "NestedTMAP",
