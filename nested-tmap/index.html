@@ -13,7 +13,7 @@
         <link rel="canonical" href="https://afloresep.github.io/Chelombus/nested-tmap/">
       
       
-        <link rel="prev" href="..">
+        <link rel="prev" href="../ecfp4/">
       
       
         <link rel="next" href="../getting-started/">
@@ -270,6 +270,33 @@
     
   
     Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ecfp4/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cluster with ECFP4
   
 
     
@@ -595,8 +622,9 @@
 
 <h1 id="build-a-nested-tmap2">Build a Nested TMAP2<a class="headerlink" href="#build-a-nested-tmap2" title="Permanent link">&para;</a></h1>
 <p>Start here if each molecule already has a cluster. Chelombus keeps those assignments, builds a map of representatives and a complete map per cluster, and exports one website. The browser loads each cluster as you zoom.</p>
+<p>If you have raw SMILES, the <a href="../ecfp4/">optional ECFP4 pipeline</a> in Chelombus 0.4.0 or later can build the same site directly. For example, with at least 40,000 valid rows and the <code>ecfp</code> extra installed, run <code>chelombus cluster-ecfp4 --input molecules.smi --output run -k 100 --atlas</code>. Resume an interrupted map export with <code>chelombus build-atlas run/labels run/atlas</code>.</p>
 <h2 id="try-it-with-128-molecules">Try it with 128 molecules<a class="headerlink" href="#try-it-with-128-molecules" title="Permanent link">&para;</a></h2>
-<p>Install Chelombus and a Jupyter kernel with <code>pip install 'chelombus[notebook]'</code>. Use that environment as your Jupyter kernel. The <a href="https://github.com/afloresep/Chelombus/blob/v0.3.0/examples/tutorial.ipynb">DataFrame tutorial</a> and <a href="https://github.com/afloresep/Chelombus/blob/v0.3.0/examples/enamine_1B_clustering.ipynb">Parquet tutorial</a> use real assignments from the Enamine 1B run. Large training runs are opt-in.</p>
+<p>Install Chelombus and a Jupyter kernel with <code>pip install 'chelombus[notebook]'</code>. Use that environment as your Jupyter kernel. The <a href="https://github.com/afloresep/Chelombus/blob/v0.4.0/examples/tutorial.ipynb">DataFrame tutorial</a> and <a href="https://github.com/afloresep/Chelombus/blob/v0.4.0/examples/enamine_1B_clustering.ipynb">Parquet tutorial</a> use real assignments from the Enamine 1B run. Large training runs are opt-in.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">chelombus</span><span class="w"> </span><span class="kn">import</span> <span class="n">NestedTMAP</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
@@ -654,6 +682,7 @@
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">print</span><span class="p">(</span><span class="n">page</span><span class="p">)</span>
 </code></pre></div>
 <p>Copy the whole <code>website/</code> directory to a static host. It contains one <code>index.html</code>, TMAP2 controls, overview data and one compressed binary per cluster. The files include structures and IDs. Keep private libraries on a private host.</p>
+<p>For clusters with at least 500,000 rows, new builds also write a small density image in <code>preview/</code>. Zooming past these clusters loads only their previews. Entering a cluster loads every row for filtering, search and export. Existing sites without previews still work.</p>
 <p>To test locally, run the following and open <a href="http://127.0.0.1:8863/">the site</a>.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>python<span class="w"> </span>-m<span class="w"> </span>http.server<span class="w"> </span><span class="m">8863</span><span class="w"> </span>--bind<span class="w"> </span><span class="m">127</span>.0.0.1<span class="w"> </span>--directory<span class="w"> </span>website
 </code></pre></div>
