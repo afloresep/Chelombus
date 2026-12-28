@@ -17,6 +17,8 @@ def __getattr__(name):
         from .nested import NestedTMAP as value
     elif name == "PQEncoder":
         from .encoder.encoder import PQEncoder as value
+    elif name == "SphericalKMeans":
+        from .clustering.spherical import SphericalKMeans as value
     elif name == "PQKMeans":
         try:
             from .clustering.PyQKmeans import PQKMeans as value

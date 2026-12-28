@@ -22,7 +22,8 @@ def rows(path):
     return list(zip(ids, smiles, strict=True))
 
 
-def test_dataframe_show_and_export(tmp_path):
+def test_dataframe_show_and_export(tmp_path, monkeypatch):
+    monkeypatch.setattr("chelombus._atlas.density.MIN_ROWS", 3)
     df = pd.DataFrame(
         {"smiles": ["CO", "C", "CO", "CCN"], "cluster_id": [10, 4, 10, 10]}
     )
@@ -30,6 +31,12 @@ def test_dataframe_show_and_export(tmp_path):
     assert (atlas.n_molecules_, atlas.n_clusters_) == (4, 2)
     page = atlas.write_static(tmp_path / "site")
     assert page.is_file()
+    assert (
+        json.loads((page.parent / "metadata.json").read_bytes())["previewMinRows"] == 3
+    )
+    pixels = gzip.decompress((page.parent / "preview/10.bin").read_bytes())
+    assert len(pixels) == 512 * 512 and sum(pixels) == 3
+    assert not (page.parent / "preview/4.bin").exists()
     assert rows(page.parent / "cluster/10.bin") == [
         ("0", "CO"),
         ("2", "CO"),

@@ -92,6 +92,46 @@ want to run them one at a time or change something.
 
 ---
 
+### Optional ECFP4 clustering
+
+To cluster raw SMILES with ECFP4 and publish a Nested TMAP2, install the
+development checkout in one environment. The existing MQN pipeline is unchanged.
+
+```bash
+python -m pip install -e '.[ecfp]'
+chelombus cluster-ecfp4 --input all_molecules.smi --output OUT -k 1000 --atlas
+```
+
+This example needs at least 400,000 valid rows. Use a fresh output directory.
+Put SMILES first, or pass `--smiles-col 1 --id-col 0` for ID-first files.
+The command writes `OUT/models/ecfp.npz`, Parquet assignments in `OUT/labels/`,
+`OUT/representatives.csv` and a static website in `OUT/atlas/`. Serve that
+directory with `python -m http.server 8000 --directory OUT/atlas`.
+
+Omit `--atlas` for assignments only. Build or resume the website later with
+`chelombus build-atlas OUT/labels OUT/atlas`. Set `--jobs` to control map
+parallelism and `--workers` to control fingerprint workers during clustering.
+To reuse a model, replace `-k 1000` with `--model OUT/models/ecfp.npz`
+and choose a new output directory. Assignment restarts from the beginning.
+
+- Workers compute binary RDKit Morgan fingerprints (radius 2, 2048 bits,
+  RDKit defaults) directly from SMILES. Invalid rows and their IDs are dropped.
+- The script counts rows, then draws two disjoint uniform samples across all
+  files. Each needs at least 200 valid rows per center. Use `--fit-rows` to
+  increase **each** split. K = 100,000 needs 20M rows per split. Allow about
+  22 GB of host RAM for sampling at this K.
+- Spherical k-means fits unit vectors, then learns cluster prices and calibrates
+  them on the second sample. The model stores FP32 centers and prices. CUDA
+  uses TF32 where available. Use `--device cpu` for small inputs.
+- Assignment maximizes cosine minus price. The script stages IDs, SMILES and
+  int32 labels, regenerating fingerprints for repair as needed. A deficit can
+  require another pass over donors. It checks the final counts against
+  [0.5, 1.5] times the mean, rounded outward, before publishing the Parquet files.
+- The CSV lists the final member with highest cosine to each center. The
+  website uses the standard NestedTMAP selection from the labels instead,
+  choosing a representative near the MQN median of up to 500 members.
+  Its overview uses MQN and its cluster maps use Morgan/Jaccard.
+
 ## 4. The steps, one by one
 
 The default pipeline has three steps. The first two can use the GPU.

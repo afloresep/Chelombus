@@ -1131,6 +1131,10 @@ const fallbackPointColor = metadata.pointColor || '#4a9eff';
 
 const scatterplot = createScatterplot({
   canvas,
+{% if nested %}
+  // regl-scatterplot otherwise clones millions of JS arrays into its worker.
+  spatialIndexUseWorker: false,
+{% endif %}
   width: canvas.clientWidth || window.innerWidth,
   height: canvas.clientHeight || window.innerHeight,
   pointSize: metadata.pointSize || 4,
@@ -2226,30 +2230,21 @@ function buildCatSection(colName, col, container) {
 }
 
 function buildNumSection(colName, col, container) {
-  const vals = [];
+  let dataMin = Infinity, dataMax = -Infinity;
   for (let i = 0; i < col.values.length; i++) {
     const v = Number(col.values[i]);
-    if (Number.isFinite(v)) vals.push(v);
-  }
-  if (vals.length === 0) return;
-
-{% if nested %}
-  let dataMin = Infinity, dataMax = -Infinity;
-  for (const v of vals) {
+    if (!Number.isFinite(v)) continue;
     if (v < dataMin) dataMin = v;
     if (v > dataMax) dataMax = v;
   }
-{% else %}
-  vals.sort((a, b) => a - b);
-  const dataMin = vals[0];
-  const dataMax = vals[vals.length - 1];
-{% endif %}
-  if (dataMin === dataMax) return;
+  if (dataMin >= dataMax) return;
 
   const numBins = 40;
   const binWidth = (dataMax - dataMin) / numBins;
   const bins = new Array(numBins).fill(0);
-  for (const v of vals) {
+  for (let i = 0; i < col.values.length; i++) {
+    const v = Number(col.values[i]);
+    if (!Number.isFinite(v)) continue;
     let idx = Math.floor((v - dataMin) / binWidth);
     if (idx >= numBins) idx = numBins - 1;
     bins[idx]++;

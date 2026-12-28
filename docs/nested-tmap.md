@@ -2,6 +2,8 @@
 
 Start here if each molecule already has a cluster. Chelombus keeps those assignments, builds a map of representatives and a complete map per cluster, and exports one website. The browser loads each cluster as you zoom.
 
+If you have raw SMILES, the [optional ECFP4 pipeline](../scripts/pipeline/README.md#optional-ecfp4-clustering) in the development version can build the same site directly. For example, with at least 40,000 valid rows and the `ecfp` extra installed, run `chelombus cluster-ecfp4 --input molecules.smi --output run -k 100 --atlas`. Resume an interrupted map export with `chelombus build-atlas run/labels run/atlas`.
+
 ## Try it with 128 molecules
 
 Install Chelombus and a Jupyter kernel with `pip install 'chelombus[notebook]'`. Use that environment as your Jupyter kernel. The [DataFrame tutorial](https://github.com/afloresep/Chelombus/blob/v0.3.0/examples/tutorial.ipynb) and [Parquet tutorial](https://github.com/afloresep/Chelombus/blob/v0.3.0/examples/enamine_1B_clustering.ipynb) use real assignments from the Enamine 1B run. Large training runs are opt-in.
@@ -62,6 +64,8 @@ print(page)
 ```
 
 Copy the whole `website/` directory to a static host. It contains one `index.html`, TMAP2 controls, overview data and one compressed binary per cluster. The files include structures and IDs. Keep private libraries on a private host.
+
+For clusters with at least 500,000 rows, new builds also write a small density image in `preview/`. Zooming past these clusters loads only their previews. Entering a cluster loads every row for filtering, search and export. Existing sites without previews still work.
 
 To test locally, run the following and open [the site](http://127.0.0.1:8863/).
 

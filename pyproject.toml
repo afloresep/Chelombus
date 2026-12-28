@@ -38,6 +38,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+ecfp = ["torch>=2.0"]
 notebook = ["ipykernel>=6", "nbformat>=5"]
 clustering = ["pqkmeans"]
 dev = ["pqkmeans", "pytest>=7.0.0", "pytest-cov>=3.0.0"]

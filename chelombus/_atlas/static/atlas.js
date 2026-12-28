@@ -164,6 +164,32 @@ function fromArchive(i) {
     worker.postMessage({ cid: Number(ids[i]), n: Number(sizes[i]), ...world.metadata.archive });
   }).finally(() => worker.terminate());
 }
+// Let the browser inflate while the rest of the tile is in flight. Some
+// hosts already decode gzip, so check the first bytes even on .bin URLs.
+async function readTile(response, i) {
+  if (!response.body || !window.DecompressionStream || sizes[i] < 250000)
+    return response.arrayBuffer();
+  const total = Number(response.headers.get('Content-Length'));
+  const reader = response.body.getReader();
+  const first = await reader.read();
+  if (first.done) throw Error('Empty cluster file');
+  const progress = ui('notice').querySelector('progress');
+  let received = 0;
+  const stream = new ReadableStream({
+    async pull(controller) {
+      const chunk = received ? await reader.read() : first;
+      if (chunk.done) return controller.close();
+      received += chunk.value.length;
+      if (progress?.dataset.id === String(ids[i]) && total) progress.value = received / total;
+      controller.enqueue(chunk.value);
+    },
+    cancel: (reason) => reader.cancel(reason),
+  });
+  const gzip = first.value[0] === 31 && first.value[1] === 139;
+  return new Response(
+    gzip ? stream.pipeThrough(new DecompressionStream('gzip')) : stream,
+  ).arrayBuffer();
+}
 function load(i) {
   const id = ids[i];
   if (decoded.has(id)) {
@@ -182,7 +208,7 @@ function load(i) {
             ? 'Cluster ' + id + ' · Map unavailable at the published URL'
             : 'Cluster ' + id + ' · Could not load a verified map',
         );
-      let bytes = fallback ? await fromArchive(i) : await response.arrayBuffer();
+      let bytes = fallback ? await fromArchive(i) : await readTile(response, i);
       if (new DataView(bytes).getUint16(0) === 0x1f8b) {
         bytes = fflate.gunzipSync(new Uint8Array(bytes)).slice().buffer;
       }
@@ -294,6 +320,21 @@ async function enter(i, automatic = false) {
   }
   const seq = ++ticket;
   notice('Loading cluster ' + ids[i] + ' · ' + fmt(sizes[i]) + ' molecules…');
+  if (sizes[i] >= 250000 && !decoded.has(ids[i])) {
+    const bar = document.createElement('progress');
+    bar.dataset.id = ids[i];
+    bar.style.cssText = 'display:block;width:100%;height:6px;margin-top:8px;accent-color:#79dccc';
+    ui('notice').append(bar);
+    if (!automatic && hasPreview(i)) {
+      preview(i).then((pixels) => {
+        if (!pixels || !bar.isConnected) return;
+        const image = bitmap(pixels);
+        image.style.cssText =
+          'display:block;width:min(48vw,232px);height:auto;margin:12px auto 0;background:#effbf7;border-radius:6px';
+        bar.before(image);
+      });
+    }
+  }
   try {
     const data = await load(i);
     if (seq !== ticket || switching) return;
@@ -312,6 +353,10 @@ async function enter(i, automatic = false) {
     // in the detail map. Local float precision is independent of global zoom.
     const location = automatic ? target().map((v, k) => (v - center(i)[k]) / f) : [0, 0];
     const distance = automatic ? camera.distance[0] / f : fit() * 1.25;
+    if (sizes[i] >= 250000) {
+      ui('notice').firstChild.textContent = 'Drawing ' + fmt(sizes[i]) + ' molecules…';
+      ui('notice').querySelector('progress')?.removeAttribute('value');
+    }
     await swap(data, i, location, distance);
     if (!automatic) await glide([0, 0], fit());
     routeTo(i);
@@ -342,18 +387,40 @@ async function leave(automatic = false) {
 // Small in-place trees mask the representative layer. Draw *every* member
 // into a density image once. Beyond the handoff TMAP2 picks individual rows.
 const miniatures = new Map();
+const previews = new Map();
+const hasPreview = (i) => sizes[i] >= world.metadata.previewMinRows;
+function preview(i) {
+  const id = ids[i];
+  if (!previews.has(id)) {
+    const request = fetch('./preview/' + id + '.bin')
+      .then(async (response) => {
+        if (!response.ok) return null;
+        const bytes = new Uint8Array(await response.arrayBuffer());
+        const pixels = bytes.length === 512 * 512 ? bytes : fflate.gunzipSync(bytes);
+        return pixels.length === 512 * 512 ? pixels : null;
+      })
+      .catch(() => null);
+    previews.set(id, request);
+    if (previews.size > 12) previews.delete(previews.keys().next().value);
+  }
+  return previews.get(id);
+}
 function paint(map) {
   const size = 512;
-  const bitmap = document.createElement('canvas');
-  bitmap.width = bitmap.height = size;
-  const ctx = bitmap.getContext('2d'),
-    image = ctx.createImageData(size, size);
-  const density = new Uint16Array(size * size);
+  const density = new Uint8ClampedArray(size * size);
   for (let i = 0; i < map.n; i++) {
     const col = Math.round((map.x[i] + 1) * 0.49 * size + 4),
       row = Math.round((1 - map.y[i]) * 0.49 * size + 4);
     density[row * size + col]++;
   }
+  return bitmap(density);
+}
+function bitmap(density) {
+  const size = 512;
+  const bitmap = document.createElement('canvas');
+  bitmap.width = bitmap.height = size;
+  const ctx = bitmap.getContext('2d'),
+    image = ctx.createImageData(size, size);
   for (let i = 0; i < density.length; i++) {
     if (!density[i]) continue;
     const a = 4 * i;
@@ -466,10 +533,21 @@ async function fillTiles() {
       miniatures.get(i)?.querySelector('canvas')
     )
       continue;
-    // Avoid speculative downloads of tens of MB for off-center million-row maps.
-    if (sizes[i] > 500000 && i !== visibleTiles[0].i) continue;
     const el = miniatures.get(i);
     el.dataset.message = 'Loading…';
+    if (hasPreview(i)) {
+      preview(i).then((pixels) => {
+        if (!el.isConnected || el.querySelector('canvas')) return;
+        if (pixels) el.append(bitmap(pixels));
+        else el.dataset.message = 'Zoom in';
+      });
+      continue;
+    }
+    // Legacy atlases without density tiles retain the original prefetch limit.
+    if (sizes[i] > 500000 && i !== visibleTiles[0].i) {
+      el.dataset.message = 'Zoom in';
+      continue;
+    }
     load(i)
       .catch(() => {})
       .finally(() => {
@@ -560,7 +638,9 @@ function navigate() {
   const area = /^#around\/(\d+)$/.exec(location.hash);
   if (area && byId.has(+area[1]) && current == null) {
     const i = byId.get(+area[1]);
-    return scatterplot.zoomToLocation(center(i), spacing[i] * fit() * 1.8);
+    // Keep the target comfortably above the 92 px tile cutoff on phones.
+    const distance = spacing[i] * Math.min(fit() * 1.8, innerHeight / (2 * 140));
+    return scatterplot.zoomToLocation(center(i), distance);
   }
   const route = /^#cluster\/(\d+)$/.exec(location.hash);
   if (route) return enter(byId.get(+route[1]));

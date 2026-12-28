@@ -184,3 +184,30 @@ class FingerprintCalculator:
         # Free memory
         del smiles
         return np.array(fingerprints)
+
+
+def _ecfp4_block(smiles):
+    """Pack each binary fingerprint in NumPy bit order, keeping input alignment."""
+    generator = rdFingerprintGenerator.GetMorganGenerator(radius=2, fpSize=2048)
+    packed = np.empty((len(smiles), 256), dtype=np.uint8)
+    valid = np.zeros(len(smiles), dtype=bool)
+    for i, text in enumerate(smiles):
+        mol = Chem.MolFromSmiles(text)
+        if mol is not None:
+            packed[i] = np.packbits(generator.GetFingerprintAsNumPy(mol))
+            valid[i] = True
+    return valid, packed[valid]
+
+
+def packed_ecfp4(smiles: list[str], pool: ProcessPoolExecutor | None = None):
+    """Return valid input positions and packed Morgan r2 fingerprints (n, 256).
+
+    Reuse the same process pool across batches. Only packed rows cross the
+    process boundary. With no pool this runs in the calling process.
+    """
+    if pool is None or not smiles:
+        valid, packed = _ecfp4_block(smiles)
+        return np.flatnonzero(valid), packed
+    blocks = (smiles[s:s + 4096] for s in range(0, len(smiles), 4096))
+    masks, arrays = zip(*pool.map(_ecfp4_block, blocks))
+    return np.flatnonzero(np.concatenate(masks)), np.concatenate(arrays)

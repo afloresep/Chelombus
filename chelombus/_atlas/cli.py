@@ -21,7 +21,9 @@ def build(source, out, *, jobs=2, title="Chemical space", memory="8GB", **column
     print(f"Ready: {page}", flush=True)
 
 
-def main():
+def main(argv=None):
+    from ..clustering import ecfp
+
     cli = argparse.ArgumentParser(prog="chelombus")
     sub = cli.add_subparsers(dest="command", required=True)
     cmd = sub.add_parser("build-atlas", help="Build a static Nested TMAP2 website")
@@ -37,8 +39,14 @@ def main():
     cmd.add_argument(
         "--memory-limit", default="8GB", help="DuckDB memory budget for grouping"
     )
-    args = cli.parse_args()
+    cluster = sub.add_parser(
+        "cluster-ecfp4", help=ecfp.__doc__, description=ecfp.__doc__
+    )
+    ecfp.add_arguments(cluster)
+    args = cli.parse_args(argv)
     try:
+        if args.command == "cluster-ecfp4":
+            return ecfp.run(args)
         build(
             args.source,
             args.output,
