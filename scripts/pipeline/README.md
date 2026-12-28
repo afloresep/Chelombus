@@ -8,10 +8,10 @@ How it works, in one line:
 
 ```
 SMILES  ->  fingerprint  ->  clusters  ->  top map (1 dot per cluster)
-                                        ->  detail map (1 map per cluster)
+                                        ->  complete secondary maps loaded on zoom
 ```
 
-You do not need to understand the math. You only need to run a few commands.
+If you already have assigned Parquet rows, skip training and run `chelombus build-atlas OUT/labels OUT/atlas`. The [atlas guide](../../docs/nested-tmap.md) covers installation, checkpoints and hosting.
 
 ---
 
@@ -56,17 +56,14 @@ machine they were kept in two separate conda environments:
 
 | Half | What it does | Packages it needs |
 |------|--------------|-------------------|
-| compute | clustering on the GPU | `chelombus`, `pqkmeans`, `torch`+CUDA, `rdkit`, `pyarrow`, `duckdb` |
-| viz | drawing the maps | `tmap2` (run `pip install tmap2`), `rdkit`, `duckdb`, `pandas` |
+| compute | clustering on the GPU | `chelombus[clustering]`, `pqkmeans`, `torch`+CUDA, `rdkit`, `pyarrow`, `duckdb` |
+| viz | drawing the maps | `chelombus` (includes TMAP2, RDKit, DuckDB and pandas) |
 
-The maps need the **`tmap2`** package. Install it with:
+Install the visualization package in the second environment.
 
 ```bash
-pip install tmap2
+pip install chelombus
 ```
-
-(There is an old package called `tmap` — that is a different, older one. Use
-`tmap2`.)
 
 In the commands below we use two python paths, one per environment:
 
@@ -89,7 +86,7 @@ column is the SMILES), then run:
 bash scripts/pipeline/run_all.sh
 ```
 
-It is **safe to stop and restart** — it skips any step that is already finished.
+The script reuses existing models, assignment chunks and atlas checkpoints. The static site is written to `OUT/atlas/`.
 That is the whole pipeline. The sections below explain each step, in case you
 want to run them one at a time or change something.
 
@@ -130,7 +127,7 @@ Assignment restarts from the beginning.
 
 ## 4. The steps, one by one
 
-There are 6 steps. The first two are the heavy ones (they use the GPU).
+The default pipeline has three steps. The first two can use the GPU.
 
 ### Step 1 — Train (learn the clusters)
 
@@ -168,21 +165,37 @@ $PQ scripts/pipeline/02_assign_clusters.py \
     --resume
 ```
 
-### Step 3 — Group (put each cluster together)
+### Step 3. Build the static TMAP2 atlas
+
+Install Chelombus in the visualization environment with `pip install chelombus`. From the checkout the equivalent module invocation is
+
+```bash
+$TM -m chelombus._atlas.cli build-atlas OUT/labels OUT/atlas
+```
+
+This step handles grouping, representative selection and all layouts. The site can be served independently of the input files. Keep `OUT/atlas.work/` for resuming the build.
+
+For an existing Enamine Faerun archive, see the [conversion tools](../enamine_archive/README.md).
+
+### Optional legacy HTML export
+
+The remaining steps are only for reproducing the old site with a separate HTML page per cluster. The static TMAP2 atlas above is already complete.
+
+#### Group by cluster
 
 ```bash
 $PQ scripts/pipeline/03_group_by_cluster.py \
     --labels OUT/labels --output OUT/clustered --memory-limit 32GB
 ```
 
-### Step 4 — Pick (one example molecule per cluster)
+#### Pick one example molecule per cluster
 
 ```bash
 $PQ scripts/pipeline/04_pick_representatives.py \
     --clustered OUT/clustered --output OUT/representatives.csv
 ```
 
-### Step 5 — Top map (one dot per cluster)
+### Legacy step 5. Top map (one dot per cluster)
 
 ```bash
 $TM scripts/pipeline/05_primary_map.py \
@@ -190,7 +203,7 @@ $TM scripts/pipeline/05_primary_map.py \
     --output OUT/site/representatives_TMAP.html
 ```
 
-### Step 6 — Detail maps (one map per cluster)
+### Legacy step 6. Detail maps (one map per cluster)
 
 ```bash
 $TM scripts/pipeline/06_secondary_maps.py \

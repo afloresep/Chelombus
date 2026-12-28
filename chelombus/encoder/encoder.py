@@ -20,21 +20,14 @@ class PQEncoder(PQEncoderBase):
     Class to encode high-dimensional vectors into PQ-codes.
     """
     def __init__(self, k:int=256, m:int=8, iterations=20):
-        """ Initializes the encoder with trained sub-block centroids.
+        """Configure one codebook per subvector.
 
         Args:
-            k (int): Number of centroids. Default is 256. We assume that all subquantizers 
-            have the same finit number (k') of reproduction values. So k = (k')^m 
-            m (int): Number of distinct subvectors of the input X vector. 
-            m is a subvector of dimension D' = D/m where D is the 
-            dimension of the input vector X. D is therefore a multiple of m
-            iterations (int): Number of iterations for the k-means
+            k (int): Number of centroids per codebook.
+            m (int): Number of equal subvectors. The input width must be divisible by m.
+            iterations (int): Maximum iterations of k-means.
 
-        High values of k increase the computational cost of the quantizer as well as memory 
-        usage of strogin the centroids (k' x D floating points). Using k=256 and m=8 is often
-        a reasonable choice. 
-
-        Reference: DOI: 10.1109/TPAMI.2010.57
+        Reference: DOI 10.1109/TPAMI.2010.57
         """
 
         self.m = m 
@@ -66,7 +59,7 @@ class PQEncoder(PQEncoderBase):
            verbose(int): Level of verbosity. Default is 1
            device: 'cpu' for sklearn KMeans, 'gpu' for torch-based KMeans on CUDA,
                    'auto' picks GPU when available. Default is 'auto'.
-           **kwargs: Optional keyword arguments passed to the underlying KMeans `fit()` function
+           **kwargs (object): Optional keyword arguments passed to the underlying KMeans `fit()` function
                      (only used on the CPU path).
         """
 
@@ -218,7 +211,7 @@ class PQEncoder(PQEncoderBase):
                             where n_features must be divisible by the number of subvectors `m`.
             verbose(int): Level of verbosity. Default is 1
             device: 'cpu' for sklearn, 'gpu' for torch.cdist on CUDA, 'auto' to pick GPU if available.
-            **kwargs: Optional keyword arguments passed to the underlying KMeans `predict()` function.
+            **kwargs (object): Optional keyword arguments passed to the underlying KMeans `predict()` function.
 
         Returns:
             np.ndarray: PQ codes of shape (n_samples, m), where each element is the index of the nearest centroid
@@ -314,8 +307,7 @@ class PQEncoder(PQEncoderBase):
             X (np.array): Input data matrix of shape (n_samples, n_features)
             verbose (int, optional): Level of verbosity. Defaults to 1.
             device: 'cpu', 'gpu', or 'auto' (picks GPU when available). Default is 'auto'.
-            **kwargs: Optional keyword. These arguments will be passed to the underlying KMeans
-            predict() function.
+            **kwargs (object): Optional arguments passed to fit.
 
         Returns:
             np.array: PQ codes of shape (n_samples, m), where each element is the index of the nearest
@@ -330,21 +322,12 @@ class PQEncoder(PQEncoderBase):
                           pq_codes:NDArray, 
                           binary=False, 
                           round=True):
-        """ Inverse transform. From PQ-code to the original vector. 
-        This process is lossy so we don't expect to get the exact same data.
-        If binary=True then the vectors will be returned in binary. 
-        This is useful for the case where our original vectors were binary. 
-        With binary=True then the returned vectors are transformed from 
-        [0.32134, 0.8232, 0.0132, ... 0.1432, 1.19234] to 
-        [0, 1, 0, ..., 0, 1]
-        If round=True then the vector will be approximated to integer values
-        (useful in cases where we expeect to have a count-based fingerprint)
+        """Reconstruct approximate input vectors from PQ codes.
 
         Args:
-            pq_code: (np.array): Input data of PQ codes to be transformed into the
-            original vectors.
-            binary: (bool): Wheter to return the vectors rounded to 0s and 1s. Default is False
-            round: (bool): Round inversed vector to integers values. Default is True  
+            pq_codes (np.ndarray): One row of centroid indices per molecule.
+            binary (bool): Convert reconstructed values to zeros and ones.
+            round (bool): Cast values to integers unless binary is enabled.
         """
         
         # Get shape of the input matrix of PQ codes

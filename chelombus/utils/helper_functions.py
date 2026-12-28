@@ -37,8 +37,8 @@ def _process_input(input_paths):
             raise ValueError(f"Invalid input path: {input_path}. Ensure the path exists and is a valid file or directory.")
 
 
-def format_time(seconds):
-    """Simpel script to transform seconds into readable format
+def format_time(seconds) -> str:
+    """Format an elapsed duration in hours, minutes and seconds.
 
     Args:
         seconds (int): Seconds 
@@ -64,7 +64,7 @@ def save_chunk(fp_chunk: np.ndarray | pd.DataFrame, output_dir: str, chunk_index
                            - 'parquet': Save as an Apache Parquet file.
                            Default is 'npy'.
         name (str): Name prefix for each the file to be generated. 
-        **kwargs: Additional keyword arguments to pass to the saving function.
+        **kwargs (object): Additional keyword arguments to pass to the saving function.
                   For 'npy', kwargs are passed to `np.save`.
                   For 'parquet', kwargs are passed to `DataFrame.to_parquet`.
 
