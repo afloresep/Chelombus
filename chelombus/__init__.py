@@ -15,6 +15,8 @@ def __getattr__(name):
     # fingerprint worker processes on Windows and macOS (each re-imports it).
     if name == "PQEncoder":
         from .encoder.encoder import PQEncoder as value
+    elif name == "SphericalKMeans":
+        from .clustering.spherical import SphericalKMeans as value
     elif name == "PQKMeans":
         try:
             from .clustering.PyQKmeans import PQKMeans as value
