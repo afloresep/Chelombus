@@ -69,8 +69,8 @@ def pack(cid, ids, smiles, data):
 
 
 def secondary(root, out, cid, count, params):
-    ids, smiles, total = members(root, cid, 0, size=count)
-    if total != count or len(ids) != count:
+    ids, smiles = members(root, cid)
+    if len(ids) != count:
         raise ValueError(f"Cluster {cid} changed during build")
     data = layout(ids, smiles, params=params)
     tile = pack(cid, ids, smiles, data)

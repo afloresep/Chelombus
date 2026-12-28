@@ -7,7 +7,6 @@ import re
 import struct
 import sys
 import tempfile
-import threading
 from pathlib import Path
 from urllib.request import Request, urlopen
 
@@ -16,7 +15,6 @@ from matplotlib import colormaps
 from scipy.spatial import cKDTree
 
 SITE = "https://chelombus.gdb.tools"
-ARCHIVE = Path("/mnt/samsung_2tb/cluster_files_enamine/tmaps_2B")
 PRIMARY = "enamine_representative_TMAP.html"
 SERIES = [
     "HAC",
@@ -193,21 +191,13 @@ def extract(html, js, cid, expected):
     )
 
 
-def retrieve(cid, expected, archive, *, offline=False):
+def retrieve(cid, expected, archive):
     filename = f"tmap_{cid}_TMAP.html"
-    local = archive / filename
-    limit = expected * 480 + (1 << 20)
-    if offline or local.is_file():
-        html = local.read_bytes()
-    else:
-        html = download("/tmaps/" + filename, limit)
+    html = (archive / filename).read_bytes()
     match = re.search(rf'src="(tmap_(?:cluster_)?{cid}_TMAP\.js)"'.encode(), html)
     if match:
         name = match[1].decode()
-        if offline or (local.is_file() and (archive / name).is_file()):
-            js = (archive / name).read_bytes()
-        else:
-            js = download("/tmaps/" + name, limit)
+        js = (archive / name).read_bytes()
     else:
         # Some pages (including 8210) contain a full Faerun trace inline.
         start = html.find(b"const data = {")
@@ -216,39 +206,3 @@ def retrieve(cid, expected, archive, *, offline=False):
             raise ValueError("No Faerun data in the published page")
         js = html[start:end]
     return extract(html, js, cid, expected)
-
-
-class Library:
-    def __init__(self, cache, archive=ARCHIVE):
-        self.archive = archive
-        cache.mkdir(parents=True, exist_ok=True)
-        self.files, self.sizes = primary(cache)
-        self.tiles = cache / "atlas-v1"
-        self.tiles.mkdir(exist_ok=True)
-        self.locks = [threading.Lock() for _ in range(64)]
-        self.downloads = threading.Semaphore(2)
-        self.eviction = threading.Lock()
-
-    def tile(self, cid):
-        size = self.sizes[cid]
-        path = self.tiles / f"{cid}.gz"
-        with self.locks[cid % len(self.locks)]:
-            with self.eviction:
-                if path.exists():
-                    path.touch()
-                    return path.read_bytes(), "hit"
-            with self.downloads:
-                payload = retrieve(cid, size, self.archive)
-            with self.eviction:
-                atomic(path, payload)
-                files = sorted(
-                    (p.stat().st_mtime_ns, p.stat().st_size, p)
-                    for p in self.tiles.glob("*.gz")
-                )
-                total = sum(size for _, size, _ in files)
-                for _, length, old in files:
-                    if total <= 8 << 30:
-                        break
-                    old.unlink()
-                    total -= length
-            return payload, "miss"

@@ -1,4 +1,4 @@
-"""Run with python -m unittest viewer.test_layouts."""
+"""Check that cluster layouts retain every input row."""
 
 import json
 import tempfile
@@ -7,16 +7,16 @@ from pathlib import Path
 
 import duckdb
 
-from viewer.layouts import counts, layout, members
+from chelombus._atlas.layouts import counts, layout, members
 
 
 class LayoutTests(unittest.TestCase):
-    def test_pages_preserve_unsigned_ids_and_rows(self):
+    def test_complete_cluster_preserves_unsigned_ids_and_rows(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             bucket = root / "clustered" / "bucket=1"
             bucket.mkdir(parents=True)
-            # Split equal IDs between files and across the page boundary.
+            # The same unsigned ID occurs in two files with different SMILES.
             largest = 2**64 - 1
             with duckdb.connect() as con:
                 con.execute(
@@ -41,11 +41,11 @@ class LayoutTests(unittest.TestCase):
                 )
             self.assertEqual(counts(root), {100: 2001, 101: 1})
             expected = [str(i) for i in range(largest - 1999, largest + 1)]
-            self.assertEqual(members(root, 100, 0), (expected, ["C"] * 2000, 2001))
-            self.assertEqual(members(root, 100, 1), ([str(largest)], ["N"], 2001))
-            self.assertEqual(members(root, 100, 2), ([], [], 2001))
+            self.assertEqual(
+                members(root, 100), (expected + [str(largest)], ["C"] * 2000 + ["N"])
+            )
 
-    def test_small_pages_keep_all_points(self):
+    def test_small_clusters_keep_all_points(self):
         for n in range(6):
             with self.subTest(n=n):
                 smiles = ["C", "CC", "CCC", "CCCC", "CCO"][:n]

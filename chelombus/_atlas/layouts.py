@@ -1,4 +1,4 @@
-"""Read paged Chelombus clusters and compute their secondary maps."""
+"""Read complete Chelombus clusters and compute their secondary maps."""
 
 from pathlib import Path
 
@@ -8,7 +8,6 @@ from rdkit import Chem
 from rdkit.Chem import Descriptors, rdFingerprintGenerator, rdMolDescriptors
 from tmap import TMAP
 
-PAGE_SIZE = 2_000
 BUCKET_SIZE = 100  # scripts/pipeline/03_group_by_cluster.py
 
 
@@ -23,34 +22,18 @@ def counts(root: Path) -> dict[int, int]:
     return dict(rows)
 
 
-def members(
-    root: Path, cid: int, page: int, *, size: int = PAGE_SIZE
-) -> tuple[list[str], list[str], int]:
-    """Return one zero-based page and the full cluster size, even past the end."""
-    if cid < 0 or page < 0:
-        raise ValueError("Cluster ID and page must be nonnegative")
-    bucket = root / "clustered" / f"bucket={cid // BUCKET_SIZE}"
-    if not bucket.is_dir():
-        return [], [], 0
-    params = [str(bucket / "*.parquet"), cid]
-    offset = page * size
-    with duckdb.connect() as con:
-        total = con.execute(
-            "SELECT count(*) FROM read_parquet(?) WHERE cluster_id = ?", params
-        ).fetchone()[0]
-        if offset >= total:
-            return [], [], total
-
-        # Order as UBIGINT, then convert directly to text for JavaScript.
+def members(root: Path, cid: int) -> tuple[list[str], list[str]]:
+    """Read every row of a cluster in deterministic ID and SMILES order."""
+    pattern = root / "clustered" / f"bucket={cid // BUCKET_SIZE}" / "*.parquet"
+    with duckdb.connect(config={"threads": 1}) as con:
         rows = con.execute(
             """
-            SELECT CAST(id AS VARCHAR) AS id_text, smiles
-            FROM read_parquet(?) WHERE cluster_id = ?
-            ORDER BY id, smiles LIMIT ? OFFSET ?
+            SELECT CAST(id AS VARCHAR) AS id_text, smiles FROM read_parquet(?)
+            WHERE cluster_id = ? ORDER BY id, smiles
             """,
-            [*params, size, offset],
+            [str(pattern), cid],
         ).fetchall()
-    return [row[0] for row in rows], [row[1] for row in rows], total
+    return [row[0] for row in rows], [row[1] for row in rows]
 
 
 def discrete_properties(mol):
@@ -90,31 +73,12 @@ def _features(batch, *, mqn=False):
     return fps, props
 
 
-def layout(
-    ids: list[str], smiles: list[str], pool=None, tree_pool=None, *, params=None
-) -> dict:
-    """Build a Morgan/Jaccard TMAP, preserving input order and molecule IDs."""
-    n = len(smiles)
-    if len(ids) != n:
+def layout(ids: list[str], smiles: list[str], *, params=None) -> dict:
+    """Build the TMAP of a complete cluster. The builder parallelizes clusters."""
+    if len(ids) != len(smiles):
         raise ValueError("IDs and SMILES must have equal lengths")
-
-    if pool and n >= 250:
-        batches = [(ids[i : i + 125], smiles[i : i + 125]) for i in range(0, n, 125)]
-        # Limit queued work so a full-cluster job can share RDKit workers
-        # with subsequent requests for previews and search.
-        parts = []
-        for i in range(0, len(batches), 24):
-            parts.extend(pool.map(_features, batches[i : i + 24]))
-        fps = np.concatenate([part[0] for part in parts])
-        props = {name: [v for _, p in parts for v in p[name]] for name in parts[0][1]}
-    else:
-        fps, props = _features((ids, smiles))
-
-    if tree_pool:
-        result = tree_pool.submit(_tree, fps, params).result()
-    else:
-        result = _tree(fps, params)
-    return {**result, "props": props}
+    fps, props = _features((ids, smiles))
+    return {**_tree(fps, params), "props": props}
 
 
 def _tree(fps, params=None):

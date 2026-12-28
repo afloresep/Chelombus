@@ -6,16 +6,17 @@ from pathlib import Path
 
 from chelombus._atlas.render import publish
 
-from .server import HERE
 from .source import _KEYS, NAMES, SERIES, primary
 
 
 def preview(cache, out):
-    files, _ = primary(cache)
+    cache.mkdir(parents=True, exist_ok=True)
+    files, sizes = primary(cache)
+    (cache / "sizes.json").write_text(json.dumps(sizes))
     meta = json.loads(files["metadata.json"])
     meta["archive"] = {"series": SERIES, "palette": _KEYS.tolist(), "names": NAMES}
     files["metadata.json"] = json.dumps(meta).encode()
-    files["legacy.js"] = (HERE / "legacy.js").read_bytes()
+    files["legacy.js"] = Path(__file__).with_name("legacy.js").read_bytes()
     out.mkdir(parents=True, exist_ok=True)
     publish(out, files, preview=True)
 

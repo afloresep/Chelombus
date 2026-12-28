@@ -142,9 +142,11 @@ $TM -m chelombus._atlas.cli build-atlas OUT/labels OUT/atlas
 
 This step handles grouping, representative selection and all layouts. The site can be served independently of the input files. Keep `OUT/atlas.work/` for resuming the build.
 
-### Optional alternative for model-based search
+For an existing Enamine Faerun archive, see the [conversion tools](../enamine_archive/README.md).
 
-The on-demand Python viewer uses the following three separate steps. Skip them for the static atlas.
+### Optional legacy HTML export
+
+The remaining steps are only for reproducing the old site with a separate HTML page per cluster. The static TMAP2 atlas above is already complete.
 
 #### Group by cluster
 
@@ -159,25 +161,6 @@ $PQ scripts/pipeline/03_group_by_cluster.py \
 $PQ scripts/pipeline/04_pick_representatives.py \
     --clustered OUT/clustered --output OUT/representatives.csv
 ```
-
-#### Prepare the on-demand viewer
-
-From the repository root, with steps 1 to 4 complete and Node.js installed, run
-
-```bash
-mkdir -p OUT/viewer
-$PQ -m viewer.export_pq OUT/models/clusterer.joblib OUT/viewer/centers.npz
-$TM -m viewer.prepare OUT OUT/viewer --pq OUT/viewer/centers.npz
-npm ci --prefix viewer
-$TM -m viewer.server OUT/viewer
-```
-
-Open <http://127.0.0.1:8796>. Keep the stage 3 Parquet files available.
-See the [viewer guide](../../viewer/README.md) for benchmarks, search scope and the Enamine demo.
-
-### Optional legacy HTML export
-
-The remaining sections cover the original static site. Skip them for the interactive viewer.
 
 ### Legacy step 5. Top map (one dot per cluster)
 

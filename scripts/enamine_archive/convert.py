@@ -16,7 +16,7 @@ def convert(args):
     path = dest / f"{cid}.bin"
     try:
         if not path.exists():
-            data = retrieve(cid, size, archive, offline=True)
+            data = retrieve(cid, size, archive)
             atomic(path, data)
         path.chmod(0o644)
     except (ValueError, IndexError, OSError, KeyError, TypeError, RuntimeError) as exc:

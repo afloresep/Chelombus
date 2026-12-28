@@ -5,8 +5,8 @@ import json
 import struct
 import unittest
 
-from viewer.atlas.server import shell
-from viewer.atlas.source import SERIES, extract
+from chelombus._atlas.render import shell
+from scripts.enamine_archive.source import SERIES, extract
 
 
 class PublishedMaps(unittest.TestCase):
@@ -54,7 +54,7 @@ class StaticAtlas(unittest.TestCase):
 
         import duckdb
 
-        from viewer.atlas.build import build
+        from chelombus._atlas.cli import build
 
         with TemporaryDirectory() as folder:
             root = Path(folder)
